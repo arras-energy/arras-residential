@@ -1,0 +1,5 @@
+# The Arras Energy GridLAB-D engine: the residential module uses its model,
+# classes, modules, runner, folders, exceptions, and exit codes, and the
+# private helpers arras._core and arras._values (arras decisions 1.16, 1.18);
+# its houses post their loads to arras's powerflow triplex meters
+arras @ git+https://github.com/arras-energy/arras

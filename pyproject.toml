@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+dependencies = {file=["requirements.txt"]}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["residential*"]
+
+[project]
+name = "arras-residential"
+version = "0.0.0"
+description = "Arras Energy GridLAB-D residential module"
+authors = [
+    {name = "David P. Chassin <dchassin@eudoxys.com>"},
+    ]
+maintainers = [
+    {name = "David P. Chassin <dchassin@eudoxys.com>"},
+    ]
+readme = "README.md"
+requires-python = "== 3.12.*"
+keywords = ["github","python","arras","gridlabd","residential","house","enduse","buildings","load"]
+license = "MIT"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3 :: Only",
+    ]
+dynamic=["dependencies"]
+
+[project.urls]
+Homepage = "https://github.com/arras-energy/arras-residential"
+Documentation = "https://arras-energy.github.io/arras-residential"
+Repository = "https://github.com/arras-energy/arras-residential.git"
+Issues = "https://github.com/arras-energy/arras-residential/issues"
+
+# the gridlabd residential module (see arras.model.MODULE_ENTRY_POINTS)
+[project.entry-points."arras.modules"]
+residential = "residential:load"
+
+[tool.pytest.ini_options]
+testpaths = ["src/residential/_test"]
+
+# Test coverage (CI runs `pytest --cov`; needs pytest-cov)
+[tool.coverage.run]
+source_pkgs = ["residential"]
+omit = ["*/residential/_test/*", "*/residential/_validate/*"]
+branch = true
+relative_files = true
+
+[tool.coverage.paths]
+# CI installs non-editable: report site-packages files as the source tree
+source = ["src/residential/","*/site-packages/residential/"]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+precision = 1
