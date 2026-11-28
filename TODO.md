@@ -4,7 +4,7 @@
 - [x] Validation against gridlabd's HVAC, EV charger, and RBSA references (see `src/residential/_validate/`)
 - [x] Create the `approved` and `priority: *` labels
 - [x] Move the open `arras` issues specific to the package (arras-energy/arras#85 to #88, now #1 to #4)
-- [ ] Confirm GitHub Pages uses the source "GitHub Actions" (Settings → Pages), so the Documentation workflow can deploy
+- [x] GitHub Pages deploys from the Documentation workflow (https://arras-energy.github.io/arras-residential)
 - [ ] Re-run Validation after arras-energy/arras#97 is merged (until then `arras` `main` has its own `residential` package)
 - [ ] First release (`YEAR.MONTH.0`), after arras-energy/arras#97 is on `arras` `main`
 
