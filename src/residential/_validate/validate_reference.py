@@ -16,7 +16,7 @@ Three references (decision 1.6), all from gridlabd (master 076e78a):
    digits that gridlabd's recorders write.
 
 Run it from the repository root, with the package, `arras-assert`,
-`arras-climate`, and `arras-tape` installed:
+`arras-climate`, `arras-powerflow`, and `arras-tape` installed:
 
     python3 src/residential/_validate/validate_reference.py [CASE ...]
 
