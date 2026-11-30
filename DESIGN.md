@@ -19,8 +19,8 @@ classes of gridlabd's `module/residential` (`residential_enduse`,
 gridlabd's module in `arras.runner.Runner` simulations: homes modeled with
 the equivalent thermal parameter (ETP) model, their HVAC systems,
 thermostats, and panels, the enduse loads on the panel circuits, and RBSA
-building loads on meters, coupled to `arras`'s `powerflow` triplex meters
-and to the weather of `arras-climate`'s `climate` objects.
+building loads on meters, coupled to `powerflow` (`arras-powerflow`)
+triplex meters and to the weather of `arras-climate`'s `climate` objects.
 
 Excluded: the `arras` engine itself (models, classes, units, folders, the
 runner), which is in
@@ -29,7 +29,8 @@ property value helpers (`arras._values`, `arras` decision 1.18) and the
 core helpers (`arras._core`, `arras` decision 1.16) that the other module
 packages use too; `powerflow`'s side of the coupling with houses (the
 `residential_nominal_current_X` properties of triplex nodes and the
-current terms the solver adds for them, 15.5), which stays in `arras`;
+current terms the solver adds for them, 15.5; `powerflow`, in
+[arras-energy/arras-powerflow](https://github.com/arras-energy/arras-powerflow));
 and the weather (`climate`, in
 [arras-energy/arras-climate](https://github.com/arras-energy/arras-climate)).
 Not modeled: loadshapes and schedules, and so implicit enduses and the
@@ -56,7 +57,7 @@ decision N".
 | # | Decision |
 |---|---|
 | 1.1 | The distribution `arras-residential`, in the repository `arras-energy/arras-residential`, holds the top-level package `residential` in `src/residential/` and registers it as the `arras.modules` entry point `residential = "residential:load"` (`arras` decisions 1.13, 1.14). It depends on `arras` only (`arras @ git+https://github.com/arras-energy/arras`, in `requirements.txt`); it uses no third-party package directly. Besides the public `arras` modules (`exceptions`, `exitcodes`, `folders`, `model`, `module`, `oclass`, `runner`), it imports two private ones that `arras` keeps for the module packages: `arras._core` (`gl_debug()`, `arras` decision 1.16) and `arras._values` (the property value helpers, `arras` decision 1.18). |
-| 1.2 | `arras` installs the distribution when a model loads `residential` and no installed package provides it (`arras.model.install_module()`, `arras` decision 6.17); users may install it ahead of time with `pip`. Nothing in this package installs other packages. `arras` does not import this package. Houses couple to `arras`'s `powerflow` through the model only: a house reads its parent `triplex_meter`'s or `triplex_node`'s voltages and service status and adds its panel loads to the node's `power_X`, `residential_nominal_current_X`, and `shunt_X` (15.5), so a change to that coupling goes with a change in `arras`. The package imports `climate` (`arras-climate`) only for models that have climate objects (`arras` decision 1.17), so `arras-climate` is not a dependency. The helpers this package shares with `arras`'s packages are in `arras` (1.1), so a change to them is made there. |
+| 1.2 | `arras` installs the distribution when a model loads `residential` and no installed package provides it (`arras.model.install_module()`, `arras` decision 6.17); users may install it ahead of time with `pip`. Nothing in this package installs other packages. `arras` does not import this package. Houses couple to `powerflow` (`arras-powerflow`) through the model only: a house reads its parent `triplex_meter`'s or `triplex_node`'s voltages and service status and adds its panel loads to the node's `power_X`, `residential_nominal_current_X`, and `shunt_X` (15.5), so a change to that coupling goes with a change in `arras-powerflow`. The package does not import `powerflow`; `arras` installs it for the models that load it (`arras` decision 6.17), so `arras-powerflow` is not a dependency. The package imports `climate` (`arras-climate`) only for models that have climate objects (`arras` decision 1.17), so `arras-climate` is not a dependency. The helpers this package shares with `arras`'s packages are in `arras` (1.1), so a change to them is made there. |
 | 1.3 | Tests are fast and self-contained: no network, no credentials, no gridlabd install; the suite finishes in about a minute. The repository `conftest.py` turns `arras` module installs off. Coverage is reported but has no threshold. The README examples and the module docstring examples run as doctests. The ported autotests load `module assert;`, `module climate;`, `module powerflow;`, and `module tape;`, so `arras-assert`, `arras-climate`, `arras-powerflow`, and `arras-tape` are test dependencies, installed by CI with `--no-deps` and not listed in `requirements.txt`. |
 | 1.4 | Python 3.12 only (`requires-python = "== 3.12.*"`), as `arras`. CI pins `ubuntu-24.04` and Python 3.12, installs the package non-editable (with `arras` from its `main`), checks `MANIFEST.md`, runs pylint (informational) and the tests with coverage, and runs weekly as well, because `arras` changes without a push here. |
 | 1.5 | Documentation is pdoc from the docstrings, published with the coverage report at https://arras-energy.github.io/arras-residential after Validation passes on `main`. The docstring style is `arras`'s (decision 1.7 there): Syntax, a spec-style Description, Examples with real output, Caveats, Differences from gridlabd, References. |
@@ -77,10 +78,10 @@ decision N", ...) below. No decision was changed by the move (1.7).
 | 15.3 | State: each object's published properties are read into Python attributes named as the C++ members at the start of each handler and the changed ones written back at the end (`residential._common.Members`); unpublished members (circuits, thermostat thresholds, rated capacities, the enduse `t_last`) live in the object's state. Properties gridlabd publishes at another member's address (`internal_gain`/`panel.heatgain`, `heat_cool_gain`/`Qh`/`heatgain`, `load_*_fraction`/`*_fraction`, `heat_fraction`/`heatgain_fraction`) are aliases: the one that changed since the last write wins, and before the first write the last one the model sets (else the last one listed, whose `PT_DEFAULT` gridlabd applies last). Values `create()` sets on inherited properties (`residential_enduse::create()`, `ZIPload::create()`) are applied at initialization to the properties the model does not set; `house_e::create()` does not call its parent's, so a house's `power_state` starts `OFF` (the published default) while a ZIP load's starts `UNKNOWN`. Each object keeps gridlabd's `obj->clock` (the time of its last bottom-up pass) for its `t0`. |
 | 15.4 | The house's bottom-up handler runs gridlabd's `plc_house()` (the thermostat) and then `sync()`, returning the earlier result by magnitude, as `_object_sync()` does for classes with a PLC; presync advances the ETP solution and sets circuit voltage factors, postsync removes the panel loads from the parent meter. gridlabd's quirks in these functions are kept, including the sign flip of the dwell-time rounding (hard events become soft and soft hard), the absolute timestamp used as a duration when the thermostat cycle time has not elapsed, the AUX/HEAT swap of `thermostat_last_on_cycle_time`/`off_cycle_time`, integer division in the breaker trip probability (`1/tripsleft`), the `etp` solver's unsigned iteration counter, and the 2-N circuits reading `voltage_1N` (gridlabd's pointer arithmetic). |
 | 15.5 | Coupling with `powerflow`: a house attaches to a parent `triplex_meter` or `triplex_node`, sets `house_present`, reads `voltage_12`, `voltage_1N`, `voltage_2N`, and `service_status`, and adds its panel loads to `power_X` (constant power), `residential_nominal_current_X` (constant current), and `shunt_X` (constant admittance) in sync, removing them in postsync, so the solver in the module sync sees them. `powerflow._module._add_loads()` now adds `residential_nominal_current_X` to the split-phase current terms, turned to the nominal angle so that the solution turns it with the full voltage angle, as gridlabd's NR does for `house_present` nodes. `triplex_node.service_status` keyword values are fixed to gridlabd's (`IN_SERVICE` 1, `OUT_OF_SERVICE` 0; the port had them reversed). |
-| 15.6 | Random values (initial air temperature, sump level, window openings, breaker trips and reclose times) use a `random.Random` per object seeded by `randomseed` and the object id (as `line_sensor`, `arras` decision 12.31), so the values differ from gridlabd's but runs are repeatable. |
+| 15.6 | Random values (initial air temperature, sump level, window openings, breaker trips and reclose times) use a `random.Random` per object seeded by `randomseed` and the object id (as `line_sensor`, `arras-powerflow` decision 12.31), so the values differ from gridlabd's but runs are repeatable. |
 | 15.7 | Fixed and listed (`arras` decision 1.4): a ZIP load without a house parent computes its load at a closed breaker and voltage factor 1 (gridlabd dereferences the missing circuit); `residential::default_line_voltage` and `default_line_current` are `char256` globals of the first element, and `default_solar` a `double` of the first of nine (no array or `complex` globals); `thermostat_control_warning` and `paneldump_resolution` are their own `double` values (gridlabd publishes them at the addresses of a `bool` and an `int64`); `include_solar_quadrant` keywords keep gridlabd's effective values (the `house_e.h` macros, 1 to 16). A house does not defer its initialization on its parent meter (parents are created and initialized first). |
 | 15.8 | Not modeled: loadshapes (so implicit enduses, and the shaped modes of the enduse classes, which run unshaped), the panel dump, the smart breaker method `circuit`, curved and linear capacity curves (errors, as in gridlabd), the `FULL` motor model (a warning, as in gridlabd), and deltamode. Their globals and properties are published so that models that set them load. |
-| 15.9 | Tests port gridlabd's `test_zipload_pow_en_hg` and the five `test_HVAC_*` autotests to `src/residential/_test/data/` with the changes in each file's header: IANA time zones (`PST8PDT`; `Etc/GMT-1` for `PST+0PDT` in summer), constant schedules as constants and the ZIP schedule as a player, 5-minute recorders for gridlabd's 1-second ones (the results are the same with 60-second steps), and the meter fed by a swing `triplex_node` through a 0.1 ft lossless triplex line (`arras` meters measure the links that feed them, `arras` decision 12.19); the meter energy tolerances of the ZIP test are 0.01. arras makes no event at the in-service time of objects without synchronization handlers (the asserts), so the energies are checked by the tests at the stop time, against gridlabd's values and tolerances (0.5% of the reference ETP results). |
+| 15.9 | Tests port gridlabd's `test_zipload_pow_en_hg` and the five `test_HVAC_*` autotests to `src/residential/_test/data/` with the changes in each file's header: IANA time zones (`PST8PDT`; `Etc/GMT-1` for `PST+0PDT` in summer), constant schedules as constants and the ZIP schedule as a player, 5-minute recorders for gridlabd's 1-second ones (the results are the same with 60-second steps), and the meter fed by a swing `triplex_node` through a 0.1 ft lossless triplex line (`powerflow` meters measure the links that feed them, `arras-powerflow` decision 12.19); the meter energy tolerances of the ZIP test are 0.01. arras makes no event at the in-service time of objects without synchronization handlers (the asserts), so the energies are checked by the tests at the stop time, against gridlabd's values and tolerances (0.5% of the reference ETP results). |
 | 15.10 | The enduse classes (`appliance`, `waterheater`, `lights`, `refrigerator`, `clotheswasher`, `dishwasher`, `occupantload`, `plugload`, `microwave`, `range`, `freezer`, `dryer`, `evcharger`, `thermal_storage`, `evcharger_det`) are behavior classes deriving from `ResidentialEnduse`, each in its own module with the class's docstring (syntax, description, caveats, differences, references). `ResidentialEnduse.attach()` attaches an enduse to its house's panel (`House.attach_enduse()`, gridlabd's `attach_enduse_house_e()`), `circuit_voltage()` and `breaker_closed()` read its circuit; `CREATE` values may be callables of the object for random `create()` draws, and `create()` overrides make the draws in gridlabd's order and keep the values the model sets. Arrays of members (`coil_power[4]`, `pulse_interval[19]`) are members `NAME_INDEX`; struct members (`demand.home`, `CarInformation.Location`) are dotted. |
 | 15.11 | gridlabd's experimental classes are ported with their defects, listed in each module's caveats rather than fixed: the freezer's sync always throws "dt = 0"; the dishwasher attaches to its house twice; the dishwasher's and dryer's events are never earlier than `TS_NEVER` and they update with the step before the last; the clothes washer's wash mode draw is an integer (always `NORMAL`); the range's cooktop forces 1.5 s steps and its stage keywords differ from its members; the refrigerator's default state (0) leaves it idle; the EV charger's demand profile reader does not restart the hour at a new block (the tables are kept as one array laid out as gridlabd's) and its day type is 1 on weekdays. Complex division by zero gives gridlabd's `NaN` parts (`_common.cdiv()`), and `SetPowerFactor()` is `_common.set_power_factor()`. |
 | 15.12 | Classes that dereference a missing house circuit in gridlabd use 120 V (240 V for the range's element) and a closed breaker without one, and do not stall; listed (`arras` decision 1.4) in each module. |
@@ -162,8 +163,8 @@ graph LR
 ```
 
 `climate` (`arras-climate`) is imported only for models with climate
-objects (1.2). `arras`'s `powerflow` and this package read and write each
-other's objects through the model only (15.5).
+objects (1.2). `powerflow` (`arras-powerflow`) and this package read and
+write each other's objects through the model only (15.5).
 
 ## Contracts
 
@@ -215,16 +216,18 @@ differences from gridlabd's references (1.6).
   CI, which installs `arras` from `main`, is not meaningful until then.
 - The package imports private `arras` modules (1.1); `arras` checks a
   change to them against this repository's tests by hand before merging
-  it, and this repository's CI tests `arras` `main` weekly.
-- `arras`'s `powerflow` and the houses share property names (15.5);
-  renaming them on either side breaks the coupling, and only this
+  it, and this repository's CI tests `arras` `main` and `arras-powerflow`
+  `main` weekly.
+- `powerflow` (`arras-powerflow`) and the houses share property names
+  (15.5); renaming them on either side breaks the coupling, and only this
   repository's tests check it.
 - The ported autotests are changed where `arras` needs it (IANA time
   zones, constant schedules, players for schedules, 5-minute recorders,
   a feeder line before the meter; 15.9, 15.14 and
   `src/residential/_test/data/README.md`).
-- A swing meter measures 0 for its own loads (arras-energy/arras#74), so
-  the tests and examples feed the meter through a short lossless line.
+- A swing meter measures 0 for its own loads
+  (arras-energy/arras-powerflow#3), so the tests and examples feed the
+  meter through a short lossless line.
 - The Yakima TMY3 file is a copy of the one in `arras-climate` and
   `arras`'s `src/generators/_test/data/` (1.7); update the copies
   together.

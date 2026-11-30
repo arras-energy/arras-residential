@@ -37,6 +37,9 @@ Depends on `arras` (`arras-energy/arras`): the public modules
 `arras.model`, `module`, `oclass`, `runner`, `folders`, `exceptions`,
 `exitcodes`, and two private ones kept for the module packages:
 `arras._core` (`gl_debug()`) and `arras._values` (property value helpers).
+Houses couple to `powerflow` (`arras-powerflow`,
+`arras-energy/arras-powerflow`) through the model only; `arras` installs
+it for the models that load it.
 
 ## Core conventions
 
@@ -57,9 +60,9 @@ Depends on `arras` (`arras-energy/arras`): the public modules
   gridlabd", and re-run the validation.
 - Errors raise `ResidentialError` (an `arras.exceptions.ArrasException`);
   error messages end the run with `RUNERR`.
-- `arras`'s `powerflow` adds `residential_nominal_current_X` to the
-  split-phase current terms (15.5); keep the property names, or change
-  `arras` with them.
+- `powerflow` (`arras-powerflow`) adds `residential_nominal_current_X`
+  to the split-phase current terms (15.5); keep the property names, or
+  change `arras-powerflow` with them.
 
 ## Build, test, docs
 
@@ -95,9 +98,9 @@ changes without a push here.
   cooktop forces 1.5 s steps, and others listed in each module.
 - Random draws use a generator per object (15.6), so values differ from
   gridlabd's while runs are repeatable.
-- A swing meter measures 0 for its own loads (arras-energy/arras#74):
-  tests feed the meter through a 0.1 ft lossless triplex line
-  (`_test/conftest.py` `FEEDER`).
+- A swing meter measures 0 for its own loads
+  (arras-energy/arras-powerflow#3): tests feed the meter through a 0.1 ft
+  lossless triplex line (`_test/conftest.py` `FEEDER`).
 - The ported autotests are changed for `arras` (IANA zones, constants for
   schedules, players, 5-minute recorders, the feeder line); the list is in
   `src/residential/_test/data/README.md`. The HVAC autotests' asserts are
@@ -119,5 +122,6 @@ changes without a push here.
   and, if values move, the validation results in `_validate/README.md`.
 - Update `MANIFEST.md` when adding, moving, or deleting files.
 - A change that needs a change in `arras` (the value helpers,
-  `arras._core`, the `powerflow` coupling) goes to `arras` first; this
-  repository's CI uses `arras` `main`.
+  `arras._core`) goes to `arras` first, and one that needs a change in the
+  `powerflow` coupling goes to `arras-powerflow` first; this repository's
+  CI uses `arras` `main` and `arras-powerflow` `main`.
