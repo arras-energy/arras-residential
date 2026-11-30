@@ -69,6 +69,7 @@ python3.12 -m venv .venv && . .venv/bin/activate
 pip install -e . pytest pytest-cov
 pip install --no-deps "arras-assert @ git+https://github.com/arras-energy/arras-assert" \
     "arras-climate @ git+https://github.com/arras-energy/arras-climate" \
+    "arras-powerflow @ git+https://github.com/arras-energy/arras-powerflow" \
     "arras-tape @ git+https://github.com/arras-energy/arras-tape"
 pytest --cov                                                # tests, with coverage
 python3 src/residential/_validate/validate_reference.py    # values against gridlabd's references
@@ -76,7 +77,7 @@ python3 .github/check_manifest.py                           # MANIFEST.md covers
 make docs                                                   # documentation in docs/
 ```
 
-The ported gridlabd autotests load the `assert`, `climate`, and `tape` modules, so the tests need `arras-assert`, `arras-climate`, and `arras-tape`; `--no-deps` keeps the installed `arras`. To test with an `arras` working copy rather than its `main`, install it first (`pip install -e ../arras`); `pip` keeps it. See `src/residential/_test/README.md` for what the tests check and `src/residential/_validate/README.md` for the validation. The coverage report for `main` is published at https://arras-energy.github.io/arras-residential/coverage/.
+The ported gridlabd autotests load the `assert`, `climate`, `powerflow`, and `tape` modules, so the tests need `arras-assert`, `arras-climate`, `arras-powerflow`, and `arras-tape`; `--no-deps` keeps the installed `arras`. To test with an `arras` working copy rather than its `main`, install it first (`pip install -e ../arras`); `pip` keeps it. See `src/residential/_test/README.md` for what the tests check and `src/residential/_validate/README.md` for the validation. The coverage report for `main` is published at https://arras-energy.github.io/arras-residential/coverage/.
 
 Contributors: see [CONTRIBUTING.md](CONTRIBUTING.md). The design and its decisions are in [DESIGN.md](DESIGN.md), and a map of the files in [MANIFEST.md](MANIFEST.md).
 
