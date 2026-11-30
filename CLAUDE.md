@@ -107,8 +107,8 @@ changes without a push here.
   in service after the last `arras` event, so the tests check the
   energies at the stop time.
 - `src/residential/_test/data/WA-Yakima_Air_Terminal.tmy3` is a copy of
-  the file in `arras-climate` and in `arras`'s
-  `src/generators/_test/data/`; update the copies together.
+  the file in `arras-climate`, `arras-commercial`, and
+  `arras-generators`; update the copies together.
 
 ## Working rules
 

@@ -52,5 +52,6 @@ Weather
 | ---- | ------ | ---- | ------- |
 | `WA-Yakima_Air_Terminal.tmy3` | `arras-energy/gridlabd-weather`, `US/WA-Yakima_Air_Terminal.tmy3` (the file that `#weather get` downloads); copied unchanged from `arras` `src/generators/_test/data/` at commit 916a114 (2026-11-28), itself a copy of `arras-climate`'s `src/climate/_test/data/` | 1.7 MB; don't read, use `head` | the HVAC autotests, through `conftest.py` `run_file()`; the validation |
 
-The other copies stay in `arras` and `arras-climate`, whose tests also use
-them; update the copies together.
+The other copies are in `arras-climate`, `arras-commercial`, and
+`arras-generators`, whose tests also use them; update the copies
+together.
