@@ -210,10 +210,6 @@ differences from gridlabd's references (1.6).
 
 ## Known issues to handle
 
-- Until arras-energy/arras#97 is merged, `arras` `main` also has a
-  `residential` package and entry point; an environment with both
-  installed imports whichever comes first on the path. This repository's
-  CI, which installs `arras` from `main`, is not meaningful until then.
 - The package imports private `arras` modules (1.1); `arras` checks a
   change to them against this repository's tests by hand before merging
   it, and this repository's CI tests `arras` `main` and `arras-powerflow`
@@ -228,8 +224,8 @@ differences from gridlabd's references (1.6).
 - A swing meter measures 0 for its own loads
   (arras-energy/arras-powerflow#3), so the tests and examples feed the
   meter through a short lossless line.
-- The Yakima TMY3 file is a copy of the one in `arras-climate` and
-  `arras`'s `src/generators/_test/data/` (1.7); update the copies
+- The Yakima TMY3 file is a copy of the one in `arras-climate`,
+  `arras-commercial`, and `arras-generators` (1.7); update the copies
   together.
 
 ## Open questions

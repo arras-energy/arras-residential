@@ -51,7 +51,7 @@ adds, moves, or deletes a file.
 | `src/residential/_test/data/data_sample_NHTS.csv` | NHTS vehicle data of the `evcharger_det` autotests | curated |
 | `src/residential/_test/data/test_rbsa.csv` | RBSA data file | curated; 280 kB; don't read, use `head` |
 | `src/residential/_test/data/test_rbsa_meter.csv` | gridlabd's `test_rbsa` meter output, first week | gridlabd-written |
-| `src/residential/_test/data/WA-Yakima_Air_Terminal.tmy3` | Yakima TMY3 weather | copy of the `arras-climate` and `arras` file; 1.7 MB; don't read, use `head` |
+| `src/residential/_test/data/WA-Yakima_Air_Terminal.tmy3` | Yakima TMY3 weather | copy of the `arras-climate`, `arras-commercial`, and `arras-generators` file; 1.7 MB; don't read, use `head` |
 | `src/residential/_validate/README.md` | validation: inputs, procedure, results | |
 | `src/residential/_validate/validate_reference.py` | error metrics against gridlabd's HVAC, EV charger, and RBSA references | run by hand and by `_test/test_validate_reference.py` |
 
