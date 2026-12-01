@@ -1,0 +1,6906 @@
+{
+  "module": "residential",
+  "generator": ".github/datamodel.py",
+  "globals": {
+    "residential::message_flags": {
+      "type": "set",
+      "unit": null,
+      "keywords": {
+        "QUIET": 65536,
+        "WARNING": 131072,
+        "DEBUG": 262144,
+        "VERBOSE": 524288
+      },
+      "access": "PUBLIC",
+      "default": "",
+      "description": "module message control flags"
+    },
+    "residential::default_line_voltage": {
+      "type": "char256",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+240+0j V",
+      "description": "line voltage to use when no circuit is attached"
+    },
+    "residential::default_line_current": {
+      "type": "char256",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+0+0j A",
+      "description": "line current calculated when no circuit is attached"
+    },
+    "residential::default_outdoor_temperature": {
+      "type": "double",
+      "unit": "degF",
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+74 degF",
+      "description": "outdoor air temperature when no climate data is found"
+    },
+    "residential::default_humidity": {
+      "type": "double",
+      "unit": "%",
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+75 %",
+      "description": "humidity when no climate data is found"
+    },
+    "residential::default_solar": {
+      "type": "double",
+      "unit": "Btu/sf",
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+0 Btu/sf",
+      "description": "solar gains when no climate data is found"
+    },
+    "residential::default_etp_iterations": {
+      "type": "int64",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "100",
+      "description": "number of iterations ETP solver will run"
+    },
+    "residential::ANSI_voltage_check": {
+      "type": "bool",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "TRUE",
+      "description": "enable or disable messages about ANSI voltage limit violations in the house"
+    },
+    "residential::enable_subsecond_models": {
+      "type": "bool",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "FALSE",
+      "description": "Enable deltamode capabilities within the residential module"
+    },
+    "residential::deltamode_timestep": {
+      "type": "double",
+      "unit": "ns",
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+1e+07 ns",
+      "description": "Desired minimum timestep for deltamode-related simulations"
+    },
+    "residential::all_house_delta": {
+      "type": "bool",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "FALSE",
+      "description": "Modeling convenient - enables all houses in deltamode"
+    },
+    "residential::implicit_enduses": {
+      "type": "set",
+      "unit": null,
+      "keywords": {
+        "NONE": 0,
+        "SUMP": 67108864,
+        "DRYER": 33554432,
+        "CLOTHESWASHER": 16777216,
+        "WATERHEATER": 1048576,
+        "EVCHARGER": 524288,
+        "RANGE": 262144,
+        "REFRIGERATOR": 131072,
+        "FREEZER": 65536,
+        "MICROWAVE": 512,
+        "DISHWASHER": 256,
+        "OCCUPANCY": 4,
+        "PLUGS": 2,
+        "LIGHTS": 1,
+        "TYPICAL": 51839747,
+        "ALL": 119472903
+      },
+      "access": "PUBLIC",
+      "default": "DRYER|CLOTHESWASHER|WATERHEATER|RANGE|REFRIGERATOR|FREEZER|MICROWAVE|DISHWASHER|PLUGS|LIGHTS",
+      "description": null
+    },
+    "residential::implicit_enduse_source": {
+      "type": "enumeration",
+      "unit": null,
+      "keywords": {
+        "EIA2015": 4,
+        "RBSA2014_DISCRETE": 3,
+        "RBSA2014": 2,
+        "ELCAP2010": 1,
+        "ELCAP1990": 0
+      },
+      "access": "PUBLIC",
+      "default": "ELCAP2010",
+      "description": null
+    },
+    "residential::house_low_temperature_warning": {
+      "type": "double",
+      "unit": "degF",
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+55 degF",
+      "description": "the low house indoor temperature at which a warning will be generated"
+    },
+    "residential::house_high_temperature_warning": {
+      "type": "double",
+      "unit": "degF",
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+95 degF",
+      "description": "the high house indoor temperature at which a warning will be generated"
+    },
+    "residential::thermostat_control_warning": {
+      "type": "double",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+1",
+      "description": "boolean to indicate whether a warning is generated when indoor temperature is out of control limits"
+    },
+    "residential::system_dwell_time": {
+      "type": "double",
+      "unit": "s",
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+1 s",
+      "description": "the heating/cooling system dwell time interval for changing system state"
+    },
+    "residential::aux_cutin_temperature": {
+      "type": "double",
+      "unit": "degF",
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+10 degF",
+      "description": "the outdoor air temperature below which AUX heating is used"
+    },
+    "residential::paneldump_filename": {
+      "type": "char1024",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "paneldump.csv",
+      "description": "the name of the file into which the paneldump is saved"
+    },
+    "residential::paneldump_interval": {
+      "type": "int64",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "0",
+      "description": "the interval at which the paneldump is performed (0:disabled; <0:difference; >0:integral)"
+    },
+    "residential::paneldump_resolution": {
+      "type": "double",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+0",
+      "description": "the resolution at which the paneldump is performed (differences less than this are ignored)"
+    },
+    "residential::sump_humidity_factor": {
+      "type": "double",
+      "unit": "pu/%/h",
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+0.01 pu/%/h",
+      "description": "the rate at which the sump level rises as a function of relative humidity"
+    },
+    "residential::sump_rainfall_factor": {
+      "type": "double",
+      "unit": "pu/in/day",
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+1 pu/in/day",
+      "description": "the rate at which the sump level rises as a function of rainfall"
+    },
+    "residential::sump_snowmelt_factor": {
+      "type": "double",
+      "unit": "pu/in/day",
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+0.1 pu/in/day",
+      "description": "the rate at which the sump level rises as a function of snowmelt"
+    },
+    "residential::curtailment_enduses": {
+      "type": "char1024",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "DISHWASHER|MICROWAVE|RANGE|EVCHARGER|CLOTHESWASHER|DRYER",
+      "description": "list of implicit enduses that are active in houses"
+    },
+    "residential::curtailment_active": {
+      "type": "bool",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "FALSE",
+      "description": "flag to indicate that enduse curtailment is active"
+    },
+    "residential::default_nominal_voltage_A": {
+      "type": "char256",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+240+0j",
+      "description": null
+    },
+    "residential::default_nominal_voltage_B": {
+      "type": "char256",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+240-120d",
+      "description": null
+    },
+    "residential::default_nominal_voltage_C": {
+      "type": "char256",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+240+120d",
+      "description": null
+    },
+    "residential::default_nominal_voltage": {
+      "type": "double",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+240",
+      "description": null
+    },
+    "residential::default_weekday_code": {
+      "type": "char32",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "WEEKDAY",
+      "description": null
+    },
+    "residential::default_saturday_code": {
+      "type": "char32",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "SATURDAY",
+      "description": null
+    },
+    "residential::default_sunday_code": {
+      "type": "char32",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "SUNDAY",
+      "description": null
+    },
+    "residential::default_holiday_code": {
+      "type": "char32",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "HOLIDAY",
+      "description": null
+    },
+    "residential::default_month_heading": {
+      "type": "char32",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "Month",
+      "description": null
+    },
+    "residential::default_daytype_heading": {
+      "type": "char32",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "Daytype",
+      "description": null
+    },
+    "residential::default_hour_heading": {
+      "type": "char32",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "Hour",
+      "description": null
+    },
+    "residential::default_temperature_heating_balance": {
+      "type": "double",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+55",
+      "description": null
+    },
+    "residential::default_temperature_cooling_balance": {
+      "type": "double",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+70",
+      "description": null
+    },
+    "residential::default_temperature_heating_base": {
+      "type": "double",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+55",
+      "description": null
+    },
+    "residential::default_temperature_cooling_base": {
+      "type": "double",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+70",
+      "description": null
+    },
+    "residential::default_temperature_heating_design": {
+      "type": "double",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+0",
+      "description": null
+    },
+    "residential::default_temperature_cooling_design": {
+      "type": "double",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+100",
+      "description": null
+    },
+    "residential::default_solargain_base": {
+      "type": "double",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+0",
+      "description": null
+    },
+    "residential::default_price_base": {
+      "type": "double",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+0",
+      "description": null
+    },
+    "residential::default_occupancy_base": {
+      "type": "double",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "+1",
+      "description": null
+    },
+    "residential::temperature_variable_name": {
+      "type": "char1024",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "temperature",
+      "description": null
+    },
+    "residential::solargain_variable_name": {
+      "type": "char1024",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "solar_direct",
+      "description": null
+    },
+    "residential::price_variable_name": {
+      "type": "char1024",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "energy_price",
+      "description": null
+    },
+    "residential::occupancy_variable_name": {
+      "type": "char1024",
+      "unit": null,
+      "keywords": {},
+      "access": "PUBLIC",
+      "default": "occupancy_fraction",
+      "description": null
+    }
+  },
+  "classes": {
+    "residential_enduse": {
+      "parent": null,
+      "python": "residential.residential_enduse.ResidentialEnduse",
+      "summary": "the base of the residential enduse loads",
+      "passconfig": [
+        "BOTTOMUP",
+        "AUTOLOCK"
+      ],
+      "trl": 0,
+      "events": {
+        "init": "python:residential.init",
+        "sync": "python:residential.sync"
+      },
+      "properties": {
+        "shape": {
+          "type": "loadshape",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": null,
+          "description": null
+        },
+        "load": {
+          "type": "enduse",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": null,
+          "description": "the enduse load description"
+        },
+        "energy": {
+          "type": "complex",
+          "unit": "kVAh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "the total energy consumed since the last meter reading"
+        },
+        "power": {
+          "type": "complex",
+          "unit": "kVA",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "the total power consumption of the load"
+        },
+        "peak_demand": {
+          "type": "complex",
+          "unit": "kVA",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "the peak power consumption since the last meter reading"
+        },
+        "heatgain": {
+          "type": "double",
+          "unit": "Btu/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the heat transferred from the enduse to the parent"
+        },
+        "cumulative_heatgain": {
+          "type": "double",
+          "unit": "Btu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the cumulative heatgain from the enduse to the parent"
+        },
+        "heatgain_fraction": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "1",
+          "description": "the fraction of the heat that goes to the parent"
+        },
+        "current_fraction": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the fraction of total power that is constant current"
+        },
+        "impedance_fraction": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the fraction of total power that is constant impedance"
+        },
+        "power_fraction": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the fraction of the total power that is constant power"
+        },
+        "power_factor": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "1",
+          "description": "the power factor of the load"
+        },
+        "constant_power": {
+          "type": "complex",
+          "unit": "kVA",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "the constant power portion of the total load"
+        },
+        "constant_current": {
+          "type": "complex",
+          "unit": "kVA",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "the constant current portion of the total load"
+        },
+        "constant_admittance": {
+          "type": "complex",
+          "unit": "kVA",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "the constant admittance portion of the total load"
+        },
+        "voltage_factor": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the voltage change factor"
+        },
+        "breaker_amps": {
+          "type": "double",
+          "unit": "A",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the rated breaker amperage"
+        },
+        "configuration": {
+          "type": "set",
+          "unit": null,
+          "keywords": {
+            "IS220": 1,
+            "IS110": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": "the load configuration options"
+        },
+        "override": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "OFF": 2,
+            "ON": 1,
+            "NORMAL": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "NORMAL",
+          "description": null
+        },
+        "power_state": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "UNKNOWN": 2,
+            "ON": 1,
+            "OFF": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "OFF",
+          "description": null
+        }
+      }
+    },
+    "appliance": {
+      "parent": "residential_enduse",
+      "python": "residential.appliance.Appliance",
+      "summary": "a load with states, durations, and transitions",
+      "passconfig": [
+        "PRETOPDOWN",
+        "AUTOLOCK"
+      ],
+      "trl": 0,
+      "events": {
+        "init": "python:residential.init",
+        "precommit": "python:residential.precommit",
+        "presync": "python:residential.presync"
+      },
+      "properties": {
+        "powers": {
+          "type": "complex_array",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "",
+          "description": null
+        },
+        "impedances": {
+          "type": "complex_array",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "",
+          "description": null
+        },
+        "currents": {
+          "type": "complex_array",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "",
+          "description": null
+        },
+        "durations": {
+          "type": "double_array",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "",
+          "description": null
+        },
+        "transitions": {
+          "type": "double_array",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "",
+          "description": null
+        },
+        "heatgains": {
+          "type": "double_array",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "",
+          "description": null
+        }
+      }
+    },
+    "house": {
+      "parent": "residential_enduse",
+      "python": "residential.house.House",
+      "summary": "a single-family home with its HVAC system and panel",
+      "passconfig": [
+        "PRETOPDOWN",
+        "BOTTOMUP",
+        "POSTTOPDOWN",
+        "AUTOLOCK"
+      ],
+      "trl": 9,
+      "events": {
+        "init": "python:residential.init",
+        "presync": "python:residential.presync",
+        "sync": "python:residential.sync",
+        "postsync": "python:residential.postsync"
+      },
+      "properties": {
+        "weather": {
+          "type": "object",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": null,
+          "description": "reference to the climate object",
+          "references": [
+            "climate:climate"
+          ]
+        },
+        "floor_area": {
+          "type": "double",
+          "unit": "sf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "home conditioned floor area"
+        },
+        "gross_wall_area": {
+          "type": "double",
+          "unit": "sf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "gross outdoor wall area"
+        },
+        "ceiling_height": {
+          "type": "double",
+          "unit": "ft",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "average ceiling height"
+        },
+        "aspect_ratio": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "aspect ratio of the home's footprint"
+        },
+        "envelope_UA": {
+          "type": "double",
+          "unit": "Btu/degF/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "overall UA of the home's envelope"
+        },
+        "window_wall_ratio": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "ratio of window area to wall area"
+        },
+        "number_of_doors": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "ratio of door area to wall area"
+        },
+        "exterior_wall_fraction": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "ratio of exterior wall area to total wall area"
+        },
+        "interior_exterior_wall_ratio": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "ratio of interior to exterior walls"
+        },
+        "exterior_ceiling_fraction": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "ratio of external ceiling sf to floor area"
+        },
+        "exterior_floor_fraction": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "ratio of floor area used in UA calculation"
+        },
+        "window_shading": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "transmission coefficient through window due to glazing"
+        },
+        "window_exterior_transmission_coefficient": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "coefficient for the amount of energy that passes through window"
+        },
+        "solar_heatgain_factor": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "REFERENCE",
+          "flags": [],
+          "default": "+0",
+          "description": "product of the window area, window transmitivity, and the window exterior transmission coefficient"
+        },
+        "airchange_per_hour": {
+          "type": "double",
+          "unit": "unit/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "-1",
+          "description": "number of air-changes per hour"
+        },
+        "airchange_UA": {
+          "type": "double",
+          "unit": "Btu/degF/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "additional UA due to air infiltration"
+        },
+        "UA": {
+          "type": "double",
+          "unit": "Btu/degF/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "-1",
+          "description": "the total UA"
+        },
+        "internal_gain": {
+          "type": "double",
+          "unit": "Btu/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "internal heat gains"
+        },
+        "solar_gain": {
+          "type": "double",
+          "unit": "Btu/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "solar heat gains"
+        },
+        "incident_solar_radiation": {
+          "type": "double",
+          "unit": "Btu/h/sf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "average incident solar radiation hitting the house"
+        },
+        "heat_cool_gain": {
+          "type": "double",
+          "unit": "Btu/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "system heat gains(losses)"
+        },
+        "include_solar_quadrant": {
+          "type": "set",
+          "unit": null,
+          "keywords": {
+            "ALL": 31,
+            "ALLWALLS": 30,
+            "W": 16,
+            "S": 8,
+            "E": 4,
+            "N": 2,
+            "H": 1,
+            "NONE": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "ALLWALLS",
+          "description": "bit set for determining which solar incidence quadrants should be included in the solar heatgain"
+        },
+        "horizontal_diffuse_solar_radiation": {
+          "type": "double",
+          "unit": "Btu/h/sf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "incident solar radiation hitting the top of the house"
+        },
+        "north_incident_solar_radiation": {
+          "type": "double",
+          "unit": "Btu/h/sf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "incident solar radiation hitting the north side of the house"
+        },
+        "northwest_incident_solar_radiation": {
+          "type": "double",
+          "unit": "Btu/h/sf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "incident solar radiation hitting the northwest side of the house"
+        },
+        "west_incident_solar_radiation": {
+          "type": "double",
+          "unit": "Btu/h/sf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "incident solar radiation hitting the west side of the house"
+        },
+        "southwest_incident_solar_radiation": {
+          "type": "double",
+          "unit": "Btu/h/sf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "incident solar radiation hitting the southwest side of the house"
+        },
+        "south_incident_solar_radiation": {
+          "type": "double",
+          "unit": "Btu/h/sf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "incident solar radiation hitting the south side of the house"
+        },
+        "southeast_incident_solar_radiation": {
+          "type": "double",
+          "unit": "Btu/h/sf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "incident solar radiation hitting the southeast side of the house"
+        },
+        "east_incident_solar_radiation": {
+          "type": "double",
+          "unit": "Btu/h/sf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "incident solar radiation hitting the east side of the house"
+        },
+        "northeast_incident_solar_radiation": {
+          "type": "double",
+          "unit": "Btu/h/sf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "incident solar radiation hitting the northeast side of the house"
+        },
+        "heating_cop_curve": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "CURVED": 3,
+            "LINEAR": 2,
+            "FLAT": 1,
+            "DEFAULT": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "DEFAULT",
+          "description": "Defines the function type to use for the adjusted heating COP as a function of outside air temperature."
+        },
+        "heating_cap_curve": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "CURVED": 3,
+            "LINEAR": 2,
+            "FLAT": 1,
+            "DEFAULT": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "DEFAULT",
+          "description": "Defines the function type to use for the adjusted heating capacity as a function of outside air temperature."
+        },
+        "cooling_cop_curve": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "CURVED": 3,
+            "LINEAR": 2,
+            "FLAT": 1,
+            "DEFAULT": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "DEFAULT",
+          "description": "Defines the function type to use for the adjusted cooling COP as a function of outside air temperature."
+        },
+        "cooling_cap_curve": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "CURVED": 3,
+            "LINEAR": 2,
+            "FLAT": 1,
+            "DEFAULT": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "DEFAULT",
+          "description": "Defines the function type to use for the adjusted cooling capacity as a function of outside air temperature."
+        },
+        "use_latent_heat": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "TRUE",
+          "description": "Boolean for using the heat latency of the air to the humidity when cooling."
+        },
+        "include_fan_heatgain": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "TRUE",
+          "description": "Boolean to choose whether to include the heat generated by the fan in the ETP model."
+        },
+        "thermostat_deadband": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "deadband of thermostat control"
+        },
+        "dlc_offset": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "used as a cap to offset the thermostat deadband for direct load control applications"
+        },
+        "thermostat_cycle_time": {
+          "type": "int16",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": "minimum time in seconds between thermostat updates"
+        },
+        "thermostat_off_cycle_time": {
+          "type": "int16",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "-1",
+          "description": "the minimum amount of time the thermostat cycle must stay in the off state"
+        },
+        "thermostat_on_cycle_time": {
+          "type": "int16",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "-1",
+          "description": "the minimum amount of time the thermostat cycle must stay in the on state"
+        },
+        "thermostat_last_cycle_time": {
+          "type": "timestamp",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": "last time the thermostat changed state"
+        },
+        "heating_setpoint": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "thermostat heating setpoint"
+        },
+        "cooling_setpoint": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "thermostat cooling setpoint"
+        },
+        "design_heating_setpoint": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "system design heating setpoint"
+        },
+        "design_cooling_setpoint": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "system design cooling setpoint"
+        },
+        "over_sizing_factor": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "over sizes the heating and cooling system from standard specifications (0.2 ='s 120% sizing)"
+        },
+        "simulate_window_openings": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": "activates a representation of an occupant opening a window and de-activating the HVAC system"
+        },
+        "is_window_open": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "defines the state of the window opening, 1=open, 2=closed"
+        },
+        "window_low_temperature_cutoff": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+60",
+          "description": "lowest temperature at which the window opening might occur"
+        },
+        "window_high_temperature_cutoff": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+80",
+          "description": "highest temperature at which the window opening might occur"
+        },
+        "window_quadratic_coefficient": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "quadratic coefficient for describing function between low and high temperature cutoffs"
+        },
+        "window_linear_coefficient": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "linear coefficient for describing function between low and high temperature cutoffs"
+        },
+        "window_constant_coefficient": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+1",
+          "description": "constant coefficient for describing function between low and high temperature cutoffs"
+        },
+        "window_temperature_delta": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+5",
+          "description": "change in outdoor temperature required to update the window opening model"
+        },
+        "design_heating_capacity": {
+          "type": "double",
+          "unit": "Btu/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "system heating capacity"
+        },
+        "design_cooling_capacity": {
+          "type": "double",
+          "unit": "Btu/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "system cooling capacity"
+        },
+        "cooling_design_temperature": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "system cooling design temperature"
+        },
+        "heating_design_temperature": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "system heating design temperature"
+        },
+        "design_peak_solar": {
+          "type": "double",
+          "unit": "Btu/h/sf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "system design solar load"
+        },
+        "design_internal_gains": {
+          "type": "double",
+          "unit": "Btu/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "system design internal gains"
+        },
+        "air_heat_fraction": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "fraction of heat gain/loss that goes to air (as opposed to mass)"
+        },
+        "mass_solar_gain_fraction": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "fraction of the heat gain/loss from the solar gains that goes to the mass"
+        },
+        "mass_internal_gain_fraction": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "fraction of heat gain/loss from the internal gains that goes to the mass"
+        },
+        "auxiliary_heat_capacity": {
+          "type": "double",
+          "unit": "Btu/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "installed auxiliary heating capacity"
+        },
+        "aux_heat_deadband": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "temperature offset from standard heat activation to auxiliary heat activation"
+        },
+        "aux_heat_temperature_lockout": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "temperature at which auxiliary heat will not engage above"
+        },
+        "aux_heat_time_delay": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "time required for heater to run until auxiliary heating engages"
+        },
+        "cooling_supply_air_temp": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+50",
+          "description": "temperature of air blown out of the cooling system"
+        },
+        "heating_supply_air_temp": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+150",
+          "description": "temperature of air blown out of the heating system"
+        },
+        "duct_pressure_drop": {
+          "type": "double",
+          "unit": "inH2O",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "end-to-end pressure drop for the ventilation ducts, in inches of water"
+        },
+        "fan_design_power": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "-1",
+          "description": "designed maximum power draw of the ventilation fan"
+        },
+        "fan_low_power_fraction": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "fraction of ventilation fan power draw during low-power mode (two-speed only)"
+        },
+        "fan_power": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "REFERENCE",
+          "flags": [],
+          "default": "+0",
+          "description": "current ventilation fan power draw"
+        },
+        "fan_design_airflow": {
+          "type": "double",
+          "unit": "cfm",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "designed airflow for the ventilation system"
+        },
+        "fan_impedance_fraction": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0.2534",
+          "description": "Impedance component of fan ZIP load"
+        },
+        "fan_power_fraction": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0.0135",
+          "description": "Power component of fan ZIP load"
+        },
+        "fan_current_fraction": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0.7332",
+          "description": "Current component of fan ZIP load"
+        },
+        "fan_power_factor": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0.96",
+          "description": "Power factor of the fan load"
+        },
+        "heating_demand": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "REFERENCE",
+          "flags": [],
+          "default": "+0",
+          "description": "the current power draw to run the heating system"
+        },
+        "cooling_demand": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "REFERENCE",
+          "flags": [],
+          "default": "+0",
+          "description": "the current power draw to run the cooling system"
+        },
+        "heating_COP": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "system heating performance coefficient"
+        },
+        "cooling_COP": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "system cooling performance coefficient"
+        },
+        "air_temperature": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [
+            "DYNAMIC"
+          ],
+          "default": "+0",
+          "description": "indoor air temperature"
+        },
+        "outdoor_temperature": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "outdoor air temperature"
+        },
+        "outdoor_rh": {
+          "type": "double",
+          "unit": "%",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "outdoor relative humidity"
+        },
+        "mass_heat_capacity": {
+          "type": "double",
+          "unit": "Btu/degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "interior mass heat capacity"
+        },
+        "mass_heat_coeff": {
+          "type": "double",
+          "unit": "Btu/degF/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "interior mass heat exchange coefficient"
+        },
+        "mass_temperature": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [
+            "DYNAMIC"
+          ],
+          "default": "+0",
+          "description": "interior mass temperature"
+        },
+        "air_volume": {
+          "type": "double",
+          "unit": "cf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "air volume"
+        },
+        "air_mass": {
+          "type": "double",
+          "unit": "lb",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "air mass"
+        },
+        "air_heat_capacity": {
+          "type": "double",
+          "unit": "Btu/degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "air thermal mass"
+        },
+        "latent_load_fraction": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "fractional increase in cooling load due to latent heat"
+        },
+        "total_thermal_mass_per_floor_area": {
+          "type": "double",
+          "unit": "Btu/degF/sf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": null
+        },
+        "interior_surface_heat_transfer_coeff": {
+          "type": "double",
+          "unit": "Btu/h/degF/sf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": null
+        },
+        "number_of_stories": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "number of stories within the structure"
+        },
+        "is_AUX_on": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "+0",
+          "description": "logic statement to determine population statistics - is the AUX on? 0 no, 1 yes"
+        },
+        "is_HEAT_on": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "+0",
+          "description": "logic statement to determine population statistics - is the HEAT on? 0 no, 1 yes"
+        },
+        "is_COOL_on": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "+0",
+          "description": "logic statement to determine population statistics - is the COOL on? 0 no, 1 yes"
+        },
+        "thermal_storage_present": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "logic statement for determining if energy storage is present"
+        },
+        "thermal_storage_in_use": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "logic statement for determining if energy storage is being utilized"
+        },
+        "thermostat_mode": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "COOL": 3,
+            "HEAT": 2,
+            "AUTO": 1,
+            "OFF": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "AUTO",
+          "description": "tells the thermostat whether it is even allowed to heat or cool the house."
+        },
+        "system_type": {
+          "type": "set",
+          "unit": null,
+          "keywords": {
+            "RESISTIVE": 16,
+            "TWOSTAGE": 8,
+            "FORCEDAIR": 4,
+            "AIRCONDITIONING": 2,
+            "GAS": 1,
+            "NONE": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "NONE",
+          "description": "heating/cooling system type/options"
+        },
+        "auxiliary_strategy": {
+          "type": "set",
+          "unit": null,
+          "keywords": {
+            "LOCKOUT": 4,
+            "TIMER": 2,
+            "DEADBAND": 1,
+            "NONE": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "NONE",
+          "description": "auxiliary heating activation strategies"
+        },
+        "system_mode": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "AUX": 3,
+            "COOL": 4,
+            "OFF": 1,
+            "HEAT": 2,
+            "UNKNOWN": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "UNKNOWN",
+          "description": "heating/cooling system operation state"
+        },
+        "last_system_mode": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "AUX": 3,
+            "COOL": 4,
+            "OFF": 1,
+            "HEAT": 2,
+            "UNKNOWN": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "UNKNOWN",
+          "description": "heating/cooling system operation state"
+        },
+        "heating_system_type": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "RESISTANCE": 4,
+            "HEAT_PUMP": 3,
+            "GAS": 2,
+            "NONE": 1,
+            "UNKNOWN": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "HEAT_PUMP",
+          "description": "heating system type"
+        },
+        "cooling_system_type": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "HEAT_PUMP": 2,
+            "ELECTRIC": 2,
+            "NONE": 1,
+            "UNKNOWN": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "UNKNOWN",
+          "description": "cooling system type"
+        },
+        "auxiliary_system_type": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "ELECTRIC": 2,
+            "NONE": 1,
+            "UNKNOWN": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "UNKNOWN",
+          "description": "auxiliary heating type"
+        },
+        "fan_type": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "TWO_SPEED": 3,
+            "ONE_SPEED": 2,
+            "NONE": 1,
+            "UNKNOWN": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "UNKNOWN",
+          "description": "fan type"
+        },
+        "thermal_integrity_level": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "UNKNOWN": 7,
+            "VERY_GOOD": 6,
+            "GOOD": 5,
+            "ABOVE_NORMAL": 4,
+            "NORMAL": 3,
+            "BELOW_NORMAL": 2,
+            "LITTLE": 1,
+            "VERY_LITTLE": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "UNKNOWN",
+          "description": "default envelope UA settings"
+        },
+        "glass_type": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "LOW_E_GLASS": 2,
+            "GLASS": 1,
+            "OTHER": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "LOW_E_GLASS",
+          "description": "glass used in the windows"
+        },
+        "window_frame": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "INSULATED": 4,
+            "WOOD": 3,
+            "THERMAL_BREAK": 2,
+            "ALUMINIUM": 1,
+            "ALUMINUM": 1,
+            "NONE": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "THERMAL_BREAK",
+          "description": "type of window frame"
+        },
+        "glazing_treatment": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "HIGH_S": 5,
+            "LOW_S": 4,
+            "REFL": 3,
+            "ABS": 2,
+            "CLEAR": 1,
+            "OTHER": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "CLEAR",
+          "description": "the treatment to increase the reflectivity of the exterior windows"
+        },
+        "glazing_layers": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "OTHER": 4,
+            "THREE": 3,
+            "TWO": 2,
+            "ONE": 1
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "TWO",
+          "description": "number of layers of glass in each window"
+        },
+        "motor_model": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "FULL": 2,
+            "BASIC": 1,
+            "NONE": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "NONE",
+          "description": "indicates the level of detail used in modelling the hvac motor parameters"
+        },
+        "motor_efficiency": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "VERY_GOOD": 4,
+            "GOOD": 3,
+            "AVERAGE": 2,
+            "POOR": 1,
+            "VERY_POOR": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "AVERAGE",
+          "description": "when using motor model, describes the efficiency of the motor"
+        },
+        "last_mode_timer": {
+          "type": "int64",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0",
+          "description": null
+        },
+        "hvac_motor_efficiency": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+1",
+          "description": "when using motor model, percent efficiency of hvac motor"
+        },
+        "hvac_motor_loss_power_factor": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0.125",
+          "description": "when using motor model, power factor of motor losses"
+        },
+        "Rroof": {
+          "type": "double",
+          "unit": "degF*sf*h/Btu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "roof R-value"
+        },
+        "Rwall": {
+          "type": "double",
+          "unit": "degF*sf*h/Btu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "wall R-value"
+        },
+        "Rfloor": {
+          "type": "double",
+          "unit": "degF*sf*h/Btu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "floor R-value"
+        },
+        "Rwindows": {
+          "type": "double",
+          "unit": "degF*sf*h/Btu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "window R-value"
+        },
+        "Rdoors": {
+          "type": "double",
+          "unit": "degF*sf*h/Btu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "door R-value"
+        },
+        "hvac_breaker_rating": {
+          "type": "double",
+          "unit": "A",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "determines the amount of current the HVAC circuit breaker can handle"
+        },
+        "hvac_power_factor": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "power factor of hvac"
+        },
+        "hvac_load": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": "heating/cooling system load"
+        },
+        "last_heating_load": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": "stores the previous heating/cooling system load"
+        },
+        "last_cooling_load": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": "stores the previous heating/cooling system load"
+        },
+        "hvac_power": {
+          "type": "complex",
+          "unit": "kVA",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0+0i",
+          "description": "describes hvac load complex power consumption"
+        },
+        "total_load": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "panel": {
+          "type": "enduse",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": null,
+          "description": "total panel enduse load"
+        },
+        "panel.energy": {
+          "type": "complex",
+          "unit": "kVAh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "the total energy consumed since the last meter reading"
+        },
+        "panel.power": {
+          "type": "complex",
+          "unit": "kVA",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "the total power consumption of the load"
+        },
+        "panel.peak_demand": {
+          "type": "complex",
+          "unit": "kVA",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "the peak power consumption since the last meter reading"
+        },
+        "panel.heatgain": {
+          "type": "double",
+          "unit": "Btu/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the heat transferred from the enduse to the parent"
+        },
+        "panel.cumulative_heatgain": {
+          "type": "double",
+          "unit": "Btu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the cumulative heatgain from the enduse to the parent"
+        },
+        "panel.heatgain_fraction": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "1",
+          "description": "the fraction of the heat that goes to the parent"
+        },
+        "panel.current_fraction": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the fraction of total power that is constant current"
+        },
+        "panel.impedance_fraction": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the fraction of total power that is constant impedance"
+        },
+        "panel.power_fraction": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the fraction of the total power that is constant power"
+        },
+        "panel.power_factor": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "1",
+          "description": "the power factor of the load"
+        },
+        "panel.constant_power": {
+          "type": "complex",
+          "unit": "kVA",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "the constant power portion of the total load"
+        },
+        "panel.constant_current": {
+          "type": "complex",
+          "unit": "kVA",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "the constant current portion of the total load"
+        },
+        "panel.constant_admittance": {
+          "type": "complex",
+          "unit": "kVA",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "the constant admittance portion of the total load"
+        },
+        "panel.voltage_factor": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the voltage change factor"
+        },
+        "panel.breaker_amps": {
+          "type": "double",
+          "unit": "A",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the rated breaker amperage"
+        },
+        "panel.configuration": {
+          "type": "set",
+          "unit": null,
+          "keywords": {
+            "IS220": 1,
+            "IS110": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": "the load configuration options"
+        },
+        "design_internal_gain_density": {
+          "type": "double",
+          "unit": "W/sf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0.6",
+          "description": "average density of heat generating devices in the house"
+        },
+        "compressor_on": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "FALSE",
+          "description": null
+        },
+        "compressor_count": {
+          "type": "int64",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0",
+          "description": null
+        },
+        "hvac_last_on": {
+          "type": "timestamp",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0",
+          "description": null
+        },
+        "hvac_last_off": {
+          "type": "timestamp",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0",
+          "description": null
+        },
+        "hvac_period_length": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "hvac_duty_cycle": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "sump_state": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "sump pit fill state"
+        },
+        "sump_power": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+800 W",
+          "description": "sump pump rated power"
+        },
+        "sump_rate": {
+          "type": "double",
+          "unit": "pu/min",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "2.0 pu/min",
+          "description": "sump pump pit drainage rate"
+        },
+        "sump_status": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "OFF": 1,
+            "ON": 2,
+            "NONE": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "NONE",
+          "description": "sump pump running status"
+        },
+        "curtailment": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "RECOVERING": 2,
+            "CURTAILED": 1,
+            "NONE": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "NONE",
+          "description": "curtailment status"
+        },
+        "a": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "b": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "c": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "d": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "c1": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "c2": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "A3": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "A4": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "k1": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "k2": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "r1": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "r2": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "Teq": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "Tevent": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "Qi": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "Qa": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "Qm": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "Qh": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "Qlatent": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "dTair": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "adj_cooling_cap": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "adj_heating_cap": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "adj_cooling_cop": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "adj_heating_cop": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [
+            "OUTPUT"
+          ],
+          "default": "0.0",
+          "description": null
+        },
+        "thermostat_control": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "NONE": 2,
+            "BAND": 1,
+            "FULL": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FULL",
+          "description": "determine level of internal thermostatic control"
+        },
+        "gas_enduses": {
+          "type": "char1024",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "",
+          "description": "list of implicit enduses that use gas instead of electricity"
+        },
+        "circuit": {
+          "type": "method",
+          "unit": null,
+          "keywords": {},
+          "access": "PROTECTED",
+          "flags": [],
+          "default": null,
+          "description": "smart breaker message handlers"
+        },
+        "load_power_fraction": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0.8",
+          "description": "fraction of total load that is constant power"
+        },
+        "load_impedance_fraction": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0.2",
+          "description": "fraction of total load that is constant impedance"
+        },
+        "load_current_fraction": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "+0",
+          "description": "fraction of total load that is constant current"
+        }
+      }
+    },
+    "waterheater": {
+      "parent": "residential_enduse",
+      "python": "residential.waterheater.Waterheater",
+      "summary": "an electric, gas, or heat pump storage water heater",
+      "passconfig": [
+        "PRETOPDOWN",
+        "BOTTOMUP",
+        "POSTTOPDOWN",
+        "AUTOLOCK"
+      ],
+      "trl": 0,
+      "events": {
+        "init": "python:residential.init",
+        "presync": "python:residential.presync",
+        "sync": "python:residential.sync",
+        "postsync": "python:residential.postsync",
+        "commit": "python:residential.commit"
+      },
+      "properties": {
+        "tank_volume": {
+          "type": "double",
+          "unit": "gal",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the volume of water in the tank when it is full"
+        },
+        "tank_UA": {
+          "type": "double",
+          "unit": "Btu*h/degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the UA of the tank (surface area divided by R-value)"
+        },
+        "tank_diameter": {
+          "type": "double",
+          "unit": "ft",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the diameter of the water heater tank"
+        },
+        "tank_height": {
+          "type": "double",
+          "unit": "ft",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the height of the water heater tank"
+        },
+        "water_demand": {
+          "type": "double",
+          "unit": "gpm",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the hot water draw from the water heater"
+        },
+        "heating_element_capacity": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the power of the heating element"
+        },
+        "inlet_water_temperature": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "60",
+          "description": "the inlet temperature of the water tank"
+        },
+        "waterheater_model": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "NONE": 3,
+            "FORTRAN": 2,
+            "TWONODE": 1,
+            "ONENODE": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "ONENODE",
+          "description": "the water heater model to use"
+        },
+        "heat_mode": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "HEAT_PUMP": 2,
+            "GASHEAT": 1,
+            "ELECTRIC": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "ELECTRIC",
+          "description": "the energy source for heating the water heater"
+        },
+        "location": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "GARAGE": 1,
+            "INSIDE": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "INSIDE",
+          "description": "whether the water heater is inside or outside"
+        },
+        "tank_setpoint": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the temperature around which the water heater will heat its contents"
+        },
+        "thermostat_deadband": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the degree to heat the water tank, when needed"
+        },
+        "temperature": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the outlet temperature of the water tank"
+        },
+        "height": {
+          "type": "double",
+          "unit": "ft",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the height of the hot water column within the water tank"
+        },
+        "demand": {
+          "type": "complex",
+          "unit": "kVA",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "the water heater power consumption"
+        },
+        "actual_load": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the actual load based on the current voltage across the coils"
+        },
+        "previous_load": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the previous load based on voltage across the coils at the last sync operation"
+        },
+        "actual_power": {
+          "type": "complex",
+          "unit": "kVA",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "the actual power based on the current voltage across the coils"
+        },
+        "is_waterheater_on": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "simple logic output to determine state of waterheater (1-on, 0-off)"
+        },
+        "gas_fan_power": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "-1",
+          "description": "load of a running gas waterheater"
+        },
+        "gas_standby_power": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "-1",
+          "description": "load of a gas waterheater in standby"
+        },
+        "heat_pump_coefficient_of_performance": {
+          "type": "double",
+          "unit": "Btu/kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "current COP of the water heater pump - currently calculated internally and not an input"
+        },
+        "Tcontrol": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "in heat pump operation, defines the blended temperature used for turning on and off HP - currently calculated internally and not an input"
+        },
+        "current_tank_status": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "EMPTY": 2,
+            "PARTIAL": 1,
+            "FULL": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FULL",
+          "description": null
+        },
+        "dr_signal": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "1",
+          "description": "the on/off signal to send to the fortran waterheater model"
+        },
+        "COP": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the cop of the fortran heat pump water heater model."
+        },
+        "operating_mode": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the operating mode the fortran water heater should be using."
+        },
+        "fortran_sim_time": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the amount of time the fortran model should simulate."
+        },
+        "waterheater_power": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the current power draw from the fortran water heater."
+        },
+        "load_state": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "STABLE": 2,
+            "RECOVERING": 1,
+            "DEPLETING": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "DEPLETING",
+          "description": null
+        },
+        "actual_voltage": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "nominal_voltage": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "HIDDEN",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "re_override": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "OV_OFF": 2,
+            "OV_NORMAL": 0,
+            "OV_ON": 1
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "OV_NORMAL",
+          "description": "the override setting for the water heater"
+        }
+      }
+    },
+    "lights": {
+      "parent": "residential_enduse",
+      "python": "residential.lights.Lights",
+      "summary": "residential lighting",
+      "passconfig": [
+        "BOTTOMUP",
+        "AUTOLOCK"
+      ],
+      "trl": 8,
+      "events": {
+        "init": "python:residential.init",
+        "sync": "python:residential.sync"
+      },
+      "properties": {
+        "type": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "HID": 4,
+            "SSL": 3,
+            "CFL": 2,
+            "FLUORESCENT": 1,
+            "INCANDESCENT": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "INCANDESCENT",
+          "description": "lighting type (affects power_factor)"
+        },
+        "placement": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "OUTDOOR": 1,
+            "INDOOR": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "INDOOR",
+          "description": "lighting location (affects where heatgains go)"
+        },
+        "installed_power": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "installed lighting capacity"
+        },
+        "power_density": {
+          "type": "double",
+          "unit": "W/sf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "installed power density"
+        },
+        "curtailment": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "lighting curtailment factor"
+        },
+        "demand": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the current lighting demand"
+        },
+        "actual_power": {
+          "type": "complex",
+          "unit": "kVA",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "actual power demand of lights object"
+        }
+      }
+    },
+    "refrigerator": {
+      "parent": "residential_enduse",
+      "python": "residential.refrigerator.Refrigerator",
+      "summary": "an explicit refrigerator model",
+      "passconfig": [
+        "PRETOPDOWN",
+        "BOTTOMUP",
+        "AUTOLOCK"
+      ],
+      "trl": 0,
+      "events": {
+        "init": "python:residential.init",
+        "presync": "python:residential.presync",
+        "sync": "python:residential.sync"
+      },
+      "properties": {
+        "size": {
+          "type": "double",
+          "unit": "cf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "volume of the refrigerator"
+        },
+        "rated_capacity": {
+          "type": "double",
+          "unit": "Btu/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "temperature": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "setpoint": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "deadband": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "cycle_time": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "output": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "event_temp": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "UA": {
+          "type": "double",
+          "unit": "Btu/degF/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "compressor_off_normal_energy": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "compressor_off_normal_power": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "compressor_on_normal_energy": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "compressor_on_normal_power": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "defrost_energy": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "defrost_power": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "icemaking_energy": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "icemaking_power": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "ice_making_probability": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "FF_Door_Openings": {
+          "type": "int32",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": null
+        },
+        "door_opening_energy": {
+          "type": "int32",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": null
+        },
+        "door_opening_power": {
+          "type": "int32",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": null
+        },
+        "DO_Thershold": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "dr_mode_double": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "energy_needed": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "energy_used": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "refrigerator_power": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "icemaker_running": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "check_DO": {
+          "type": "int32",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": null
+        },
+        "is_240": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "TRUE",
+          "description": null
+        },
+        "defrostDelayed": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "long_compressor_cycle_due": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "long_compressor_cycle_time": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "long_compressor_cycle_power": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "long_compressor_cycle_energy": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "long_compressor_cycle_threshold": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "defrost_criterion": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "COMPRESSOR_TIME": 3,
+            "DOOR_OPENINGS": 2,
+            "TIMED": 1
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": null
+        },
+        "run_defrost": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "door_opening_criterion": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "compressor_defrost_time": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "delay_defrost_time": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "daily_door_opening": {
+          "type": "int32",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": null
+        },
+        "state": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "COMPRESSSOR_ON_NORMAL": 3,
+            "COMPRESSSOR_ON_LONG": 4,
+            "COMPRESSSOR_OFF_NORMAL": 2,
+            "DEFROST": 1
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": null
+        }
+      }
+    },
+    "clotheswasher": {
+      "parent": "residential_enduse",
+      "python": "residential.clotheswasher.Clotheswasher",
+      "summary": "an explicit clothes washer model",
+      "passconfig": [
+        "PRETOPDOWN",
+        "BOTTOMUP",
+        "AUTOLOCK"
+      ],
+      "trl": 0,
+      "events": {
+        "init": "python:residential.init",
+        "sync": "python:residential.sync"
+      },
+      "properties": {
+        "motor_power": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "circuit_split": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "queue": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the total laundry accumulated"
+        },
+        "demand": {
+          "type": "double",
+          "unit": "unit/day",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the amount of laundry accumulating daily"
+        },
+        "energy_meter": {
+          "type": "complex",
+          "unit": "kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": null
+        },
+        "stall_voltage": {
+          "type": "double",
+          "unit": "V",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "start_voltage": {
+          "type": "double",
+          "unit": "V",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "clothesWasherPower": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "stall_impedance": {
+          "type": "complex",
+          "unit": "Ohm",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": null
+        },
+        "trip_delay": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "reset_delay": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "Is_on": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "normal_perc": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "perm_press_perc": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "NORMAL_PREWASH_POWER": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "NORMAL_WASH_POWER": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "NORMAL_SPIN_LOW_POWER": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "NORMAL_SPIN_MEDIUM_POWER": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "NORMAL_SPIN_HIGH_POWER": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "NORMAL_SMALLWASH_POWER": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "NORMAL_PREWASH_ENERGY": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "NORMAL_WASH_ENERGY": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "NORMAL_SPIN_LOW_ENERGY": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "NORMAL_SPIN_MEDIUM_ENERGY": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "NORMAL_SPIN_HIGH_ENERGY": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "NORMAL_SMALLWASH_ENERGY": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "PERMPRESS_PREWASH_POWER": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "PERMPRESS_WASH_POWER": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "PERMPRESS_SPIN_LOW_POWER": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "PERMPRESS_SPIN_MEDIUM_POWER": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "PERMPRESS_SPIN_HIGH_POWER": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "PERMPRESS_SMALLWASH_POWER": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "PERMPRESS_PREWASH_ENERGY": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "PERMPRESS_WASH_ENERGY": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "PERMPRESS_SPIN_LOW_ENERGY": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "PERMPRESS_SPIN_MEDIUM_ENERGY": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "PERMPRESS_SPIN_HIGH_ENERGY": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "PERMPRESS_SMALLWASH_ENERGY": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "GENTLE_PREWASH_POWER": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "GENTLE_WASH_POWER": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "GENTLE_SPIN_LOW_POWER": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "GENTLE_SPIN_MEDIUM_POWER": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "GENTLE_SPIN_HIGH_POWER": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "GENTLE_SMALLWASH_POWER": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "GENTLE_PREWASH_ENERGY": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "GENTLE_WASH_ENERGY": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "GENTLE_SPIN_LOW_ENERGY": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "GENTLE_SPIN_MEDIUM_ENERGY": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "GENTLE_SPIN_HIGH_ENERGY": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "GENTLE_SMALLWASH_ENERGY": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "queue_min": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "queue_max": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "clotheswasher_run_prob": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "state": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "SPIN4": 9,
+            "SPIN3": 8,
+            "SPIN2": 7,
+            "SPIN1": 6,
+            "WASH": 5,
+            "PREWASH": 4,
+            "STOPPED": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "STOPPED",
+          "description": null
+        },
+        "spin_mode": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "SMALLWASH": 4,
+            "SPIN_WASH": 3,
+            "SPIN_HIGH": 2,
+            "SPIN_MEDIUM": 1,
+            "SPIN_LOW": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "SPIN_LOW",
+          "description": null
+        },
+        "wash_mode": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "GENTLE": 2,
+            "PERM_PRESS": 1,
+            "NORMAL": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "NORMAL",
+          "description": null
+        }
+      }
+    },
+    "dishwasher": {
+      "parent": "residential_enduse",
+      "python": "residential.dishwasher.Dishwasher",
+      "summary": "an explicit dishwasher model",
+      "passconfig": [
+        "PRETOPDOWN",
+        "BOTTOMUP",
+        "AUTOLOCK"
+      ],
+      "trl": 0,
+      "events": {
+        "init": "python:residential.init",
+        "sync": "python:residential.sync"
+      },
+      "properties": {
+        "control_power": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "dishwasher_coil_power_1": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "dishwasher_coil_power_2": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "dishwasher_coil_power_3": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "motor_power": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "circuit_split": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "queue": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "number of loads accumulated"
+        },
+        "stall_voltage": {
+          "type": "double",
+          "unit": "V",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "start_voltage": {
+          "type": "double",
+          "unit": "V",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "stall_impedance": {
+          "type": "complex",
+          "unit": "Ohm",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": null
+        },
+        "trip_delay": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "reset_delay": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "total_power": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "state": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "HEATEDDRY_ONLY": 7,
+            "CONTROL_ONLY": 6,
+            "COIL_ONLY": 3,
+            "MOTOR_COIL_ONLY": 4,
+            "MOTOR_ONLY": 5,
+            "TRIPPED": 2,
+            "STALLED": 1,
+            "STOPPED": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "STOPPED",
+          "description": null
+        },
+        "energy_baseline": {
+          "type": "double",
+          "unit": "kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "energy_used": {
+          "type": "double",
+          "unit": "kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "control_check1": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "control_check2": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "control_check3": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "control_check4": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "control_check5": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "control_check6": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "control_check7": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "control_check8": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "control_check9": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "control_check10": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "control_check11": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "control_check12": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "control_check_temp": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_only_check1": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_only_check2": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_only_check3": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_only_check4": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_only_check5": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_only_check6": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_only_check7": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_only_check8": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_only_check9": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_only_temp1": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_only_temp2": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_coil_only_check1": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_coil_only_check2": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "heateddry_check1": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "heateddry_check2": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "coil_only_check1": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "coil_only_check2": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "coil_only_check3": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "Heateddry_option_check": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "queue_min": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "queue_max": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_1": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_2": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_3": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_4": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_5": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_6": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_7": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_8": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_9": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_10": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_11": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_12": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_13": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_14": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_15": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_16": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_17": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_18": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_19": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "dishwasher_run_prob": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "energy_needed": {
+          "type": "double",
+          "unit": "kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "dishwasher_demand": {
+          "type": "double",
+          "unit": "kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "daily_dishwasher_demand": {
+          "type": "double",
+          "unit": "kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "actual_dishwasher_demand": {
+          "type": "double",
+          "unit": "kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "motor_on_off": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "motor_coil_on_off": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "is_240": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "TRUE",
+          "description": "load is 220/240 V (across both phases)"
+        }
+      }
+    },
+    "occupantload": {
+      "parent": "residential_enduse",
+      "python": "residential.occupantload.Occupantload",
+      "summary": "heat gain of the occupants of a house",
+      "passconfig": [
+        "BOTTOMUP",
+        "AUTOLOCK"
+      ],
+      "trl": 8,
+      "events": {
+        "init": "python:residential.init",
+        "sync": "python:residential.sync"
+      },
+      "properties": {
+        "number_of_occupants": {
+          "type": "int32",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": null
+        },
+        "occupancy_fraction": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "heatgain_per_person": {
+          "type": "double",
+          "unit": "Btu/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        }
+      }
+    },
+    "plugload": {
+      "parent": "residential_enduse",
+      "python": "residential.plugload.Plugload",
+      "summary": "residential plug loads",
+      "passconfig": [
+        "BOTTOMUP",
+        "AUTOLOCK"
+      ],
+      "trl": 8,
+      "events": {
+        "init": "python:residential.init",
+        "sync": "python:residential.sync"
+      },
+      "properties": {
+        "circuit_split": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "demand": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "installed_power": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "installed plugs capacity"
+        },
+        "actual_power": {
+          "type": "complex",
+          "unit": "kVA",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "actual power demand"
+        }
+      }
+    },
+    "microwave": {
+      "parent": "residential_enduse",
+      "python": "residential.microwave.Microwave",
+      "summary": "an explicit microwave oven model",
+      "passconfig": [
+        "BOTTOMUP",
+        "AUTOLOCK"
+      ],
+      "trl": 6,
+      "events": {
+        "init": "python:residential.init",
+        "sync": "python:residential.sync"
+      },
+      "properties": {
+        "installed_power": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "rated microwave power level"
+        },
+        "standby_power": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.01",
+          "description": "standby microwave power draw (unshaped only)"
+        },
+        "circuit_split": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "state": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "ON": 1,
+            "OFF": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "OFF",
+          "description": "on/off state of the microwave"
+        },
+        "cycle_length": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "length of the combined on/off cycle between uses"
+        },
+        "runtime": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": ""
+        },
+        "state_time": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": ""
+        }
+      }
+    },
+    "range": {
+      "parent": "residential_enduse",
+      "python": "residential.range.Range",
+      "summary": "an explicit kitchen range (oven and cooktop) model",
+      "passconfig": [
+        "PRETOPDOWN",
+        "BOTTOMUP",
+        "POSTTOPDOWN"
+      ],
+      "trl": 0,
+      "events": {
+        "init": "python:residential.init",
+        "presync": "python:residential.presync",
+        "sync": "python:residential.sync",
+        "postsync": "python:residential.postsync",
+        "commit": "python:residential.commit"
+      },
+      "properties": {
+        "oven_volume": {
+          "type": "double",
+          "unit": "gal",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the volume of the oven"
+        },
+        "oven_UA": {
+          "type": "double",
+          "unit": "Btu/degF/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the UA of the oven (surface area divided by R-value)"
+        },
+        "oven_diameter": {
+          "type": "double",
+          "unit": "ft",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the diameter of the oven"
+        },
+        "oven_demand": {
+          "type": "double",
+          "unit": "gpm",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the hot food take out from the oven"
+        },
+        "heating_element_capacity": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the power of the heating element"
+        },
+        "inlet_food_temperature": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the inlet temperature of the food"
+        },
+        "heat_mode": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "GASHEAT": 1,
+            "ELECTRIC": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": "the energy source for heating the oven"
+        },
+        "location": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "GARAGE": 1,
+            "INSIDE": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": "whether the range is inside or outside"
+        },
+        "oven_setpoint": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the temperature around which the oven will heat its contents"
+        },
+        "thermostat_deadband": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the degree to heat the food in the oven, when needed"
+        },
+        "temperature": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the outlet temperature of the oven"
+        },
+        "height": {
+          "type": "double",
+          "unit": "ft",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the height of the oven"
+        },
+        "food_density": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "food density"
+        },
+        "specificheat_food": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "queue_cooktop": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "number of loads accumulated"
+        },
+        "queue_oven": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "number of loads accumulated"
+        },
+        "queue_min": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "queue_max": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "time_cooktop_operation": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "time_cooktop_setting": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "cooktop_run_prob": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "oven_run_prob": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "cooktop_coil_setting_1": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "cooktop_coil_setting_2": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "cooktop_coil_setting_3": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "total_power_oven": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "total_power_cooktop": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "total_power_range": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "demand_cooktop": {
+          "type": "double",
+          "unit": "unit/day",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "number of loads accumulating daily"
+        },
+        "demand_oven": {
+          "type": "double",
+          "unit": "unit/day",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "number of loads accumulating daily"
+        },
+        "stall_voltage": {
+          "type": "double",
+          "unit": "V",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "start_voltage": {
+          "type": "double",
+          "unit": "V",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "stall_impedance": {
+          "type": "complex",
+          "unit": "Ohm",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": null
+        },
+        "trip_delay": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "reset_delay": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "time_oven_operation": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "time_oven_setting": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "state_cooktop": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "CT_TRIPPED": 6,
+            "CT_STALLED": 5,
+            "STAGE_8_ONLY": 4,
+            "STAGE_7_ONLY": 3,
+            "STAGE_6_ONLY": 2,
+            "CT_STOPPED": 1
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "CT_STOPPED",
+          "description": null
+        },
+        "cooktop_energy_baseline": {
+          "type": "double",
+          "unit": "kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "cooktop_energy_used": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "Toff": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "Ton": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "cooktop_interval_setting_1": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "cooktop_interval_setting_2": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "cooktop_interval_setting_3": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "cooktop_energy_needed": {
+          "type": "double",
+          "unit": "kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "heat_needed": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "oven_check": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "remainon": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "cooktop_check": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "actual_load": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the actual load based on the current voltage across the coils"
+        },
+        "previous_load": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the actual load based on current voltage stored for use in controllers"
+        },
+        "actual_power": {
+          "type": "complex",
+          "unit": "kVA",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "the actual power based on the current voltage across the coils"
+        },
+        "is_range_on": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "simple logic output to determine state of range (1-on, 0-off)"
+        }
+      }
+    },
+    "freezer": {
+      "parent": "residential_enduse",
+      "python": "residential.freezer.Freezer",
+      "summary": "an explicit freezer model",
+      "passconfig": [
+        "PRETOPDOWN",
+        "BOTTOMUP",
+        "AUTOLOCK"
+      ],
+      "trl": 6,
+      "events": {
+        "init": "python:residential.init",
+        "presync": "python:residential.presync",
+        "sync": "python:residential.sync"
+      },
+      "properties": {
+        "size": {
+          "type": "double",
+          "unit": "cf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "rated_capacity": {
+          "type": "double",
+          "unit": "Btu/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "temperature": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "setpoint": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "deadband": {
+          "type": "double",
+          "unit": "degF",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "next_time": {
+          "type": "timestamp",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": null
+        },
+        "output": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "event_temp": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "UA": {
+          "type": "double",
+          "unit": "Btu/degF/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "state": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "ON": 1,
+            "OFF": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "OFF",
+          "description": null
+        }
+      }
+    },
+    "dryer": {
+      "parent": "residential_enduse",
+      "python": "residential.dryer.Dryer",
+      "summary": "an explicit clothes dryer model",
+      "passconfig": [
+        "PRETOPDOWN",
+        "BOTTOMUP",
+        "AUTOLOCK"
+      ],
+      "trl": 0,
+      "events": {
+        "init": "python:residential.init",
+        "presync": "python:residential.presync",
+        "sync": "python:residential.sync"
+      },
+      "properties": {
+        "motor_power": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "dryer_coil_power": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "controls_power": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "circuit_split": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "queue": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "number of loads accumulated"
+        },
+        "queue_min": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "queue_max": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "stall_voltage": {
+          "type": "double",
+          "unit": "V",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "start_voltage": {
+          "type": "double",
+          "unit": "V",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "stall_impedance": {
+          "type": "complex",
+          "unit": "Ohm",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": null
+        },
+        "trip_delay": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "reset_delay": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "total_power": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "state": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "CONTROL_ONLY": 5,
+            "MOTOR_COIL_ONLY": 3,
+            "MOTOR_ONLY": 4,
+            "TRIPPED": 2,
+            "STALLED": 1,
+            "STOPPED": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "STOPPED",
+          "description": null
+        },
+        "energy_baseline": {
+          "type": "double",
+          "unit": "kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "energy_used": {
+          "type": "double",
+          "unit": "kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "next_t": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "control_check": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_only_check1": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_only_check2": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_only_check3": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_only_check4": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_only_check5": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_only_check6": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "dryer_on": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "dryer_ready": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "dryer_check": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_coil_only_check1": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_coil_only_check2": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_coil_only_check3": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_coil_only_check4": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_coil_only_check5": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "motor_coil_only_check6": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "dryer_run_prob": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "dryer_turn_on": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_1": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_2": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_3": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_4": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_5": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_6": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "pulse_interval_7": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "energy_needed": {
+          "type": "double",
+          "unit": "kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "daily_dryer_demand": {
+          "type": "double",
+          "unit": "kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "actual_dryer_demand": {
+          "type": "double",
+          "unit": "kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "motor_on_off": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "motor_coil_on_off": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "is_240": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "TRUE",
+          "description": "load is 220/240 V (across both phases)"
+        }
+      }
+    },
+    "evcharger": {
+      "parent": "residential_enduse",
+      "python": "residential.evcharger.Evcharger",
+      "summary": "an electric vehicle charger",
+      "passconfig": [
+        "BOTTOMUP",
+        "AUTOLOCK"
+      ],
+      "trl": 6,
+      "events": {
+        "init": "python:residential.init",
+        "sync": "python:residential.sync"
+      },
+      "properties": {
+        "charger_type": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "HIGH": 2,
+            "MEDIUM": 1,
+            "LOW": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "LOW",
+          "description": null
+        },
+        "vehicle_type": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "HYBRID": 1,
+            "ELECTRIC": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "HYBRID",
+          "description": null
+        },
+        "state": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "WORK": 1,
+            "HOME": 0,
+            "UNKNOWN": -1
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "HOME",
+          "description": null
+        },
+        "p_go_home": {
+          "type": "double",
+          "unit": "unit/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "p_go_work": {
+          "type": "double",
+          "unit": "unit/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "work_dist": {
+          "type": "double",
+          "unit": "mile",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "capacity": {
+          "type": "double",
+          "unit": "kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "charge": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "charge_at_work": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": null
+        },
+        "charge_throttle": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": null
+        },
+        "charger_efficiency": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "1.0",
+          "description": "Efficiency of the charger in terms of energy in to battery stored"
+        },
+        "power_train_efficiency": {
+          "type": "double",
+          "unit": "mile/kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "Miles per kWh of battery charge"
+        },
+        "mileage_classification": {
+          "type": "double",
+          "unit": "mile",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "Miles expected range on battery only"
+        },
+        "demand_profile": {
+          "type": "char1024",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "",
+          "description": null
+        }
+      }
+    },
+    "ZIPload": {
+      "parent": "residential_enduse",
+      "python": "residential.zipload.ZIPload",
+      "summary": "a load with constant impedance, current, and power parts",
+      "passconfig": [
+        "BOTTOMUP",
+        "AUTOLOCK"
+      ],
+      "trl": 0,
+      "events": {
+        "init": "python:residential.init",
+        "sync": "python:residential.sync"
+      },
+      "properties": {
+        "heat_fraction": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.9",
+          "description": "fraction of ZIPload that is transferred as heat"
+        },
+        "base_power": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": "base real power of the overall load"
+        },
+        "power_pf": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "1",
+          "description": "power factor for constant power portion"
+        },
+        "current_pf": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "1",
+          "description": "power factor for constant current portion"
+        },
+        "impedance_pf": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "1",
+          "description": "power factor for constant impedance portion"
+        },
+        "is_240": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": "load is 220/240 V (across both phases)"
+        },
+        "breaker_val": {
+          "type": "double",
+          "unit": "A",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "1000",
+          "description": "Amperage of connected breaker"
+        },
+        "actual_power": {
+          "type": "complex",
+          "unit": "kVA",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "variable to pull actual load as function of voltage"
+        },
+        "multiplier": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "1",
+          "description": "this variable is used to modify the base power as a function of multiplier x base_power"
+        },
+        "heatgain_only": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": "allows the zipload to generate heat only (no kW), not activated by default"
+        },
+        "demand_response_mode": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": "Activates equilibrium dynamic representation of demand response"
+        },
+        "number_of_devices": {
+          "type": "int16",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": "Number of devices to model - base power is the total load of all devices"
+        },
+        "thermostatic_control_range": {
+          "type": "int16",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": "Range of the thermostat's control operation"
+        },
+        "number_of_devices_off": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "Total number of devices that are off"
+        },
+        "number_of_devices_on": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "Total number of devices that are on"
+        },
+        "rate_of_cooling": {
+          "type": "double",
+          "unit": "K/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "-1",
+          "description": "rate at which devices cool down"
+        },
+        "rate_of_heating": {
+          "type": "double",
+          "unit": "K/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "-1",
+          "description": "rate at which devices heat up"
+        },
+        "temperature": {
+          "type": "int16",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": "temperature of the device's controlled media (eg air temp or water temp)"
+        },
+        "phi": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.2",
+          "description": "duty cycle of the device"
+        },
+        "demand_rate": {
+          "type": "double",
+          "unit": "1/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.2",
+          "description": "consumer demand rate that prematurely turns on a device or population"
+        },
+        "nominal_power": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "the rated amount of power demanded by devices that are on"
+        },
+        "duty_cycle": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "-1",
+          "description": "fraction of time in the on state"
+        },
+        "recovery_duty_cycle": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "-1",
+          "description": "fraction of time in the on state, while in recovery interval"
+        },
+        "period": {
+          "type": "double",
+          "unit": "h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": "time interval to apply duty cycle"
+        },
+        "phase": {
+          "type": "double",
+          "unit": "pu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": "initial phase of load; duty will be assumed to occur at beginning of period"
+        }
+      }
+    },
+    "thermal_storage": {
+      "parent": "residential_enduse",
+      "python": "residential.thermal_storage.ThermalStorage",
+      "summary": "ice storage for a house's air conditioning",
+      "passconfig": [
+        "BOTTOMUP",
+        "AUTOLOCK"
+      ],
+      "trl": 0,
+      "events": {
+        "init": "python:residential.init",
+        "sync": "python:residential.sync"
+      },
+      "properties": {
+        "total_capacity": {
+          "type": "double",
+          "unit": "Btu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "total storage capacity of unit"
+        },
+        "stored_capacity": {
+          "type": "double",
+          "unit": "Btu",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "-1",
+          "description": "amount of capacity that is stored"
+        },
+        "recharge_power": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "installed compressor power usage"
+        },
+        "discharge_power": {
+          "type": "double",
+          "unit": "kW",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "installed pump power usage"
+        },
+        "recharge_pf": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "installed compressor power factor"
+        },
+        "discharge_pf": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "installed pump power factor"
+        },
+        "discharge_schedule_type": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "EXTERNAL": 1,
+            "INTERNAL": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "INTERNAL",
+          "description": "Scheduling method for discharging"
+        },
+        "recharge_schedule_type": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "EXTERNAL": 1,
+            "INTERNAL": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "INTERNAL",
+          "description": "Scheduling method for charging"
+        },
+        "recharge_time": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "Flag indicating if recharging is available at the current time (1 or 0)"
+        },
+        "discharge_time": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "Flag indicating if discharging is available at the current time (1 or 0)"
+        },
+        "discharge_rate": {
+          "type": "double",
+          "unit": "Btu/h",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "rating of discharge or cooling"
+        },
+        "SOC": {
+          "type": "double",
+          "unit": "%",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "-1",
+          "description": "state of charge as percentage of total capacity"
+        },
+        "k": {
+          "type": "double",
+          "unit": "W/m/K",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "-1",
+          "description": "coefficient of thermal conductivity (W/m/K)"
+        }
+      }
+    },
+    "evcharger_det": {
+      "parent": "residential_enduse",
+      "python": "residential.evcharger_det.EvchargerDet",
+      "summary": "a deterministic electric vehicle charger",
+      "passconfig": [
+        "BOTTOMUP"
+      ],
+      "trl": 0,
+      "events": {
+        "init": "python:residential.init",
+        "sync": "python:residential.sync"
+      },
+      "properties": {
+        "charge_rate": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "Current demanded charge rate of the vehicle"
+        },
+        "variation_mean": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "Mean of normal variation of schedule variation"
+        },
+        "variation_std_dev": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "Standard deviation of normal variation of schedule times"
+        },
+        "variation_trip_mean": {
+          "type": "double",
+          "unit": "mile",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "Mean of normal variation of trip distance variation"
+        },
+        "variation_trip_std_dev": {
+          "type": "double",
+          "unit": "mile",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "Standard deviation of normal variation of trip distance"
+        },
+        "mileage_classification": {
+          "type": "double",
+          "unit": "mile",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "33",
+          "description": "Mileage classification of electric vehicle"
+        },
+        "work_charging_available": {
+          "type": "bool",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "FALSE",
+          "description": "Charging available when at work"
+        },
+        "data_file": {
+          "type": "char1024",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "",
+          "description": "Path to .CSV file with vehicle travel information"
+        },
+        "vehicle_index": {
+          "type": "int32",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0",
+          "description": "Index of vehicles in file this particular vehicle's data"
+        },
+        "vehicle_location": {
+          "type": "enumeration",
+          "unit": null,
+          "keywords": {
+            "DRIVING_WORK": 4,
+            "DRIVING_HOME": 3,
+            "WORK": 2,
+            "HOME": 1,
+            "UNKNOWN": 0
+          },
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "HOME",
+          "description": null
+        },
+        "travel_distance": {
+          "type": "double",
+          "unit": "mile",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "15.0",
+          "description": "Distance vehicle travels from home to home"
+        },
+        "arrival_at_work": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "500.0",
+          "description": "Time vehicle arrives at work - HHMM"
+        },
+        "duration_at_work": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "41400.0",
+          "description": "Duration the vehicle remains at work"
+        },
+        "arrival_at_home": {
+          "type": "double",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "1700.0",
+          "description": "Time vehicle arrives at home - HHMM"
+        },
+        "duration_at_home": {
+          "type": "double",
+          "unit": "s",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "41400.0",
+          "description": "Duration the vehicle remains at home"
+        },
+        "battery_capacity": {
+          "type": "double",
+          "unit": "kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "-1.0",
+          "description": "Current capacity of the battery in kWh"
+        },
+        "battery_SOC": {
+          "type": "double",
+          "unit": "%",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "-1.0",
+          "description": "State of charge of battery"
+        },
+        "battery_size": {
+          "type": "double",
+          "unit": "kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "-1.0",
+          "description": "Full capacity of battery"
+        },
+        "mileage_efficiency": {
+          "type": "double",
+          "unit": "mile/kWh",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "3.846",
+          "description": "Efficiency of drive train in mile/kWh"
+        },
+        "maximum_charge_rate": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "1700.0",
+          "description": "Maximum output rate of charger in kW"
+        },
+        "charging_efficiency": {
+          "type": "double",
+          "unit": "unit",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.90",
+          "description": "Efficiency of charger (ratio) when charging"
+        }
+      }
+    },
+    "rbsa": {
+      "parent": null,
+      "python": "residential.rbsa.Rbsa",
+      "summary": "a building load from RBSA enduse load shapes",
+      "passconfig": [
+        "PRETOPDOWN",
+        "BOTTOMUP",
+        "AUTOLOCK",
+        "OBSERVER"
+      ],
+      "trl": 9,
+      "events": {
+        "init": "python:residential.init",
+        "presync": "python:residential.presync",
+        "sync": "python:residential.sync"
+      },
+      "properties": {
+        "floor_area": {
+          "type": "double",
+          "unit": "sf",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "building floor area"
+        },
+        "filename": {
+          "type": "method",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": null,
+          "description": "RBSA data file"
+        },
+        "composition": {
+          "type": "method",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": null,
+          "description": "load composition specification"
+        },
+        "total_real_power": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "total real power"
+        },
+        "total_reactive_power": {
+          "type": "double",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0.0",
+          "description": "total reactive power"
+        },
+        "total_power_A": {
+          "type": "complex",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "total complex power on phase A"
+        },
+        "total_power_B": {
+          "type": "complex",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "total complex power on phase B"
+        },
+        "total_power_C": {
+          "type": "complex",
+          "unit": "W",
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": "0+0i",
+          "description": "total complex power on phase C"
+        },
+        "weather": {
+          "type": "object",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": null,
+          "description": "weather object for temperature and solar gain",
+          "references": [
+            "climate:climate"
+          ]
+        },
+        "tariff": {
+          "type": "object",
+          "unit": null,
+          "keywords": {},
+          "access": "PUBLIC",
+          "flags": [],
+          "default": null,
+          "description": "tariff object for energy price sensitivity",
+          "references": []
+        }
+      }
+    }
+  }
+}
