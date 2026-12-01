@@ -6,6 +6,7 @@
 - [x] Move the open `arras` issues specific to the package (arras-energy/arras#85 to #88, now #1 to #4)
 - [x] GitHub Pages deploys from the Documentation workflow (https://arras-energy.github.io/arras-residential)
 - [x] Re-run Validation after arras-energy/arras#97 is merged (arras-energy/arras#98, merged 2026-11-28; Validation passes on `main` since 2026-11-30, with `arras-powerflow` installed, #5)
+- [x] Data dictionary `DATAMODEL.json` and its Mermaid diagrams `DATAMODEL.md`, maintained by `.github/datamodel.py` (decision 1.8, #7)
 - [ ] First release (`YEAR.MONTH.0`), after arras-energy/arras#97 is on `arras` `main`
 
 # Module
