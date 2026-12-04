@@ -1,8 +1,9 @@
-# arras-energy/arras-residential — package design (draft 1)
+# arras-energy/arras-residential — package design (draft 2)
 
 Status: decisions 15.1 to 15.14 agreed for the `residential` package in
 `arras-energy/arras` (#68), 2026-11-27/28, and moved here with the package
 (arras-energy/arras#97); package decisions (group 1) recorded 2026-11-28.
+1.2 and 1.3 edited for `arras` decision 1.17 rescinded: `arras-climate` is a dependency (arras-energy/arras#132), 2026-12-03.
 
 ## Purpose
 
@@ -57,8 +58,8 @@ decision N".
 | # | Decision |
 |---|---|
 | 1.1 | The distribution `arras-residential`, in the repository `arras-energy/arras-residential`, holds the top-level package `residential` in `src/residential/` and registers it as the `arras.modules` entry point `residential = "residential:load"` (`arras` decisions 1.13, 1.14). It depends on `arras` only (`arras @ git+https://github.com/arras-energy/arras`, in `requirements.txt`); it uses no third-party package directly. Besides the public `arras` modules (`exceptions`, `exitcodes`, `folders`, `model`, `module`, `oclass`, `runner`), it imports two private ones that `arras` keeps for the module packages: `arras._core` (`gl_debug()`, `arras` decision 1.16) and `arras._values` (the property value helpers, `arras` decision 1.18). |
-| 1.2 | `arras` installs the distribution when a model loads `residential` and no installed package provides it (`arras.model.install_module()`, `arras` decision 6.17); users may install it ahead of time with `pip`. Nothing in this package installs other packages. `arras` does not import this package. Houses couple to `powerflow` (`arras-powerflow`) through the model only: a house reads its parent `triplex_meter`'s or `triplex_node`'s voltages and service status and adds its panel loads to the node's `power_X`, `residential_nominal_current_X`, and `shunt_X` (15.5), so a change to that coupling goes with a change in `arras-powerflow`. The package does not import `powerflow`; `arras` installs it for the models that load it (`arras` decision 6.17), so `arras-powerflow` is not a dependency. The package imports `climate` (`arras-climate`) only for models that have climate objects (`arras` decision 1.17), so `arras-climate` is not a dependency. The helpers this package shares with `arras`'s packages are in `arras` (1.1), so a change to them is made there. |
-| 1.3 | Tests are fast and self-contained: no network, no credentials, no gridlabd install; the suite finishes in about a minute. The repository `conftest.py` turns `arras` module installs off. Coverage is reported but has no threshold. The README examples and the module docstring examples run as doctests. The ported autotests load `module assert;`, `module climate;`, `module powerflow;`, and `module tape;`, so `arras-assert`, `arras-climate`, `arras-powerflow`, and `arras-tape` are test dependencies, not listed in `requirements.txt`, installed by CI with `--no-deps` except `arras-powerflow`, which is installed with its dependencies (`numpy`, `scipy`, `arras-pypower`), which `arras` no longer provides (arras-energy/arras#131). (Edited 2026-12-03: `arras-powerflow` with its dependencies.) |
+| 1.2 | `arras` installs the distribution when a model loads `residential` and no installed package provides it (`arras.model.install_module()`, `arras` decision 6.17); users may install it ahead of time with `pip`. Nothing in this package installs other packages. `arras` does not import this package. Houses couple to `powerflow` (`arras-powerflow`) through the model only: a house reads its parent `triplex_meter`'s or `triplex_node`'s voltages and service status and adds its panel loads to the node's `power_X`, `residential_nominal_current_X`, and `shunt_X` (15.5), so a change to that coupling goes with a change in `arras-powerflow`. The package does not import `powerflow`; `arras` installs it for the models that load it (`arras` decision 6.17), so `arras-powerflow` is not a dependency. The package imports `climate` (`arras-climate`) for models that have climate objects, so `arras-climate` is a dependency, listed in `requirements.txt`; `pip` and `arras` (`install_module()`, `arras` decision 6.17) install it with this package. (edited 2026-12-03: it was not a dependency under `arras` decision 1.17, rescinded by arras-energy/arras#132) The helpers this package shares with `arras`'s packages are in `arras` (1.1), so a change to them is made there. |
+| 1.3 | Tests are fast and self-contained: no network, no credentials, no gridlabd install; the suite finishes in about a minute. The repository `conftest.py` turns `arras` module installs off. Coverage is reported but has no threshold. The README examples and the module docstring examples run as doctests. The ported autotests load `module assert;`, `module climate;`, `module powerflow;`, and `module tape;`, so `arras-assert`, `arras-climate`, `arras-powerflow`, and `arras-tape` are test dependencies; `arras-climate` is also a dependency, listed in `requirements.txt` (1.2, arras-energy/arras#132), and the others are not; CI installs them with `--no-deps` except `arras-powerflow`, which is installed with its dependencies (`numpy`, `scipy`, `arras-pypower`), which `arras` no longer provides (arras-energy/arras#131). (Edited 2026-12-03: `arras-powerflow` with its dependencies.) |
 | 1.4 | Python 3.12 only (`requires-python = "== 3.12.*"`), as `arras`. CI pins `ubuntu-24.04` and Python 3.12, installs the package non-editable (with `arras` from its `main`), checks `MANIFEST.md`, runs pylint (informational) and the tests with coverage, and runs weekly as well, because `arras` changes without a push here. |
 | 1.5 | Documentation is pdoc from the docstrings, published with the coverage report at https://arras-energy.github.io/arras-residential after Validation passes on `main`. The docstring style is `arras`'s (decision 1.7 there): Syntax, a spec-style Description, Examples with real output, Caveats, Differences from gridlabd, References. |
 | 1.6 | Validation compares the package's results with three references that gridlabd produced (`src/residential/_validate/validate_reference.py`): the HVAC and meter energies that gridlabd's four HVAC autotests assert (the reference ETP results), within the autotests' tolerances (0.5%); the state of charge of the three `evcharger_det` autotests at every time of the gridlabd players they assert against, within the autotests' `within 0.01`; and the meter power of `test_rbsa` on each phase for every hour of gridlabd's output, within the 6 significant digits of gridlabd's recorders. The results are recorded in `src/residential/_validate/README.md`, and a test runs every case, so a value that moves outside its tolerance shows up as a test failure. There is no threshold other than these tolerances. |
@@ -163,8 +164,8 @@ graph LR
   residential -.-> climate
 ```
 
-`climate` (`arras-climate`) is imported only for models with climate
-objects (1.2). `powerflow` (`arras-powerflow`) and this package read and
+`climate` (`arras-climate`), a dependency, is imported only for models
+with climate objects (1.2). `powerflow` (`arras-powerflow`) and this package read and
 write each other's objects through the model only (15.5).
 
 ## Contracts
@@ -203,7 +204,7 @@ differences from gridlabd's references (1.6).
 | need | status |
 |---|---|
 | `arras` | ✔ `arras-energy/arras` `main` with arras-energy/arras#97 (no `residential` package or entry point in `arras`): public modules, `arras._core`, `arras._values` (1.1), and `Model.module_installer` (`arras` decision 6.17) for the tests |
-| `arras-climate` | at run time for models with climate objects, installed by `arras` on demand (1.2); test only otherwise |
+| `arras-climate` | ✔ dependency (`requirements.txt`, 1.2): imported for models with climate objects; the ported autotests load `module climate;` (1.3) |
 | `arras-powerflow` | at run time for models with `powerflow` objects, installed by `arras` on demand (1.2); test only otherwise: the ported autotests load `module powerflow;` (1.3) |
 | `arras-assert`, `arras-tape` | test only: the ported autotests load `module assert;` and `module tape;` (1.3) |
 | third-party packages | none directly |
