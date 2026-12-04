@@ -8,15 +8,17 @@ From the repository root:
 	pip install -e . pytest pytest-cov
 	pip install --no-deps "arras-assert @ git+https://github.com/arras-energy/arras-assert" \
 	    "arras-climate @ git+https://github.com/arras-energy/arras-climate" \
-	    "arras-powerflow @ git+https://github.com/arras-energy/arras-powerflow" \
 	    "arras-tape @ git+https://github.com/arras-energy/arras-tape"
+	pip install "arras-powerflow @ git+https://github.com/arras-energy/arras-powerflow"
 	pytest --cov
 
 The package must be installed (editable or not), because `Model` finds the
 module through the `arras.modules` entry point in `pyproject.toml`. The
 ported autotests load the `assert`, `climate`, `powerflow`, and `tape`
 modules, which are in their own distributions (DESIGN.md 1.3); `--no-deps`
-keeps the installed `arras`. The tests use no network and no credentials
+keeps the installed `arras`, and `arras-powerflow` is installed with its
+dependencies (`numpy`, `scipy`, `arras-pypower`), which `arras` no longer
+provides (arras-energy/arras#131). The tests use no network and no credentials
 (the repository `conftest.py` turns `arras` module installs off), and
 finish in about a minute, the validation included.
 
